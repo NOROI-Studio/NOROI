@@ -22,3 +22,16 @@ Em duas máquinas da mesma rede privada, use a mesma versão. No primeiro PC esc
 ## Desenvolvimento
 
 Execute Tests/Run.ps1 em PowerShell 7. Para testar a sessão com o serializador da Unity, execute Noroi.NetworkChecks.Run no Editor sem partida ativa. Consulte STATUS.md antes de assumir que uma funcionalidade foi validada.
+
+## Edição visual de Kurohana
+
+A roda do mouse aproxima ou afasta a câmera. O botão do meio alterna a mira no inimigo mais próximo em combate. As teclas [ e ] alteram o campo de visão. No menu Configurações é possível reduzir os clarões e desativar o tremor. O jogo não aplica desfoque de movimento.
+
+| Perfil | Escala interna | Distância das sombras | Resolução da sombra principal | Suavização |
+|---|---:|---:|---:|---|
+| Baixo | 67% | 11 m | 512 | FXAA |
+| Médio | 84% | 20 m | 1024 | FXAA |
+| Alto | 100% | 36 m | 2048 | SMAA |
+| Ultra | 110% | 54 m | 4096 | SMAA |
+
+Baixo reduz a folhagem secundária e o brilho. A distância dos LODs e a densidade da bruma variam por perfil. Em computadores com vídeo integrado, comece em 1280 × 720 no Baixo. Para compartilhar o jogo, copie a pasta Windows inteira, inclusive NOROI_Data, UnityPlayer.dll e os avisos de licença das fontes.

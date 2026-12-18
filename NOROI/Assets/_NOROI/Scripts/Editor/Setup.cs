@@ -23,6 +23,13 @@ public static class Setup {
           AssetDatabase.CreateAsset(m,file);
        }
     }
+    var lit=AssetDatabase.LoadAssetAtPath<Material>("Assets/_NOROI/Resources/Lit.mat");
+    if(!AssetDatabase.LoadAssetAtPath<Material>("Assets/_NOROI/Resources/Grain.mat")){
+        var grain=new Material(lit);
+        grain.SetTexture("_BumpMap",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_NOROI/Resources/Surfaces/wood_n.png"));
+        grain.EnableKeyword("_NORMALMAP");grain.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");grain.SetFloat("_SmoothnessTextureChannel",1);
+        AssetDatabase.CreateAsset(grain,"Assets/_NOROI/Resources/Grain.mat");
+    }
     if(!File.Exists(Scene)){
        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,Application.isBatchMode?NewSceneMode.Single:NewSceneMode.Additive);
        var go=new GameObject("NOROI",typeof(NoroiGame));
@@ -42,14 +49,24 @@ public static class Setup {
     NetworkChecks.Run();
     Windows();
  }
+ public static void Review(){
+    Prepare();
+    NetworkChecks.Run();
+    var options=new BuildPlayerOptions { scenes=new[]{Scene},locationPathName="Builds/Review/NOROI.exe",target=BuildTarget.StandaloneWindows64,extraScriptingDefines=new[]{"NOROI_REVIEW"} };
+    if(BuildPipeline.BuildPlayer(options).summary.result!=BuildResult.Succeeded)throw new System.Exception("Falha na revisão");
+ }
  [MenuItem("NOROI/Build Windows")]
  public static void Windows(){
     Prepare();
     var result=BuildPipeline.BuildPlayer(new[]{Scene},"Builds/Windows/NOROI.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
     if(result.summary.result!=BuildResult.Succeeded)throw new System.Exception("Build falhou");
+    foreach(var license in Directory.GetFiles("Assets/_NOROI/Scripts/UI/Resources/NoroiFonts","*-OFL.txt"))
+       File.Copy(license,Path.Combine("Builds/Windows",Path.GetFileName(license)),true);
  }
 }
 }
+
+
 
 
 

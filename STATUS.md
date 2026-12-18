@@ -1,5 +1,16 @@
-# Estado do protótipo
+# NOROI • Revisão visual de Kurohana
 
-Unity Personal ativa, Editor 6000.7.1f1. Build Windows local em NOROI/Builds/Windows/NOROI.exe. Cena Bootstrap gerada. O executável abriu o menu e o botão Jogar carregou o personagem, iluminação, HUD e Kurohana. Passaram 17 verificações de núcleo e transporte em Tests/Run.ps1 e o teste de sessão TCP em processo único na Unity com avatar, comando, coleta, confronto e dano. Corrigidos o descarte do shader Lit na build e o envio de vagas vazias.
+Unity 6000.7.1f1, URP 17.7.0, Input System, uGUI. Branch feature/visual-overhaul. A referência anterior é o commit 39d5585. A cena continua em NOROI/Assets/_NOROI/Scenes/Bootstrap.unity. O jogo é construído em tempo de execução.
 
-Pendentes teste humano em dupla, percurso completo na build, recarga do arquivo de progresso, desempenho e refinamento da câmera. Modelos e áudio provisórios. Desafio usa texto e som sintético. Aparição de exploração roteirizada, equipamentos básicos e transformações parciais. Sem outras fases, Relay ou remoto GitHub. O gerenciador de pacotes reportou fingerprints internas ausentes durante a instalação. O compilador avisou sobre a limpeza do cache estático Shapes. Não impediram a build.
+## Evidência
+
+- Testes PowerShell passaram nas 17 verificações de lógica e TCP. O Editor executou NetworkChecks com sockets locais de anfitrião e cliente e confirmou avatar, comando, item coletado, início de luta e dano. Não houve teste com dois jogadores em máquinas diferentes.
+- O executável instrumentado da Unity gerou as 12 imagens em Capturas/Kurohana. Capturas/Antes.png é a versão anterior fornecida pelos fundadores. O teste usa um arquivo de gravação exclusivo e só existe na compilação de revisão. Arquivos de log não são versionados.
+- O percurso automatizado mostrou menu, criação, HUD, caminhada de Z −2 até 1,61, entrada em Investigação, Desafio do Nome, costura, três Fragmentos, batalha com transformação, aprisionamento e dano, derrota de Fusuma e dos dois Ecos, três Lembranças, despedida, aldeia purificada e inventário. Restaram 84,4 PV ao entrar em Descanso. A leitura em disco retornou 300 XP e máscara 63. O teste reposicionou o personagem entre pontos de interesse e injetou comandos na simulação. Não validou manualmente todas as rotas, colisões nem escolhas de menu.
+- A primeira medição na entrada deu 19,2 FPS. Depois dos ajustes, 21,6 FPS e 46,23 ms por quadro em janela de três segundos, 1.230 chamadas de desenho e 296 MiB de memória usada informados pelo ProfilerRecorder no fim da amostra. Resolução de saída 1920 × 1080, Médio, escala interna de 84%, Intel UHD Graphics 620 e Core i7-8650U. Não é um teste de toda a fase. A meta de 60 FPS segue pendente.
+
+## Próximas verificações
+
+Testar dois clientes reais, queda e reconexão, movimentação e câmera dentro de cada casa e tempo de quadro em combate. A IA continua seguindo o alvo por vetor, sem NavMesh. Medir os custos dos materiais das casas, geometria dos cedros e sobreposição de transparências antes de ampliar o mapa.
+
+Modelagem e movimento são procedurais, com poses por ossos e duas malhas por rig. Falta polimento anatômico, IK de pés e animação com clipes. O áudio é sintético, com alerta sonoro e nome escrito em vez de voz personalizada. A névoa é uma aproximação animada. O espelho mostra uma aparição por shader. Não há reflexão planar do mundo, bake de GI, simulação física de roupas ou as nove evoluções completas. As demais fases não fazem parte desta revisão.

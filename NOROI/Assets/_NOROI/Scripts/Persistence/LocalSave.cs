@@ -3,7 +3,9 @@ using UnityEngine;
 namespace Noroi {
 public interface ISave {Profile Load();void Write(Profile p);}
 public sealed class LocalSave : ISave {
- string PathName=>Path.Combine(Application.persistentDataPath,"kurohana-v1.json");
+ readonly string filename;
+ string PathName=>Path.Combine(Application.persistentDataPath,filename);
+ public LocalSave(string file="kurohana-v1.json"){filename=file;}
  public Profile Load(){
     foreach(string path in new[]{PathName,PathName+".bak"}){
        if(!File.Exists(path))continue;
@@ -18,3 +20,5 @@ public sealed class LocalSave : ISave {
  }
 }
 }
+
+

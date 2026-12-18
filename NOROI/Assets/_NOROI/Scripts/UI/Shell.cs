@@ -1,127 +1,261 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using static Noroi.Shapes;
+using G = Noroi.InkMark.Glyph;
+
 namespace Noroi {
 public sealed partial class NoroiGame {
- RectTransform canvas,panel;Text objective,stats,warning,prompt,party;Font font;Figure preview;
- string[] classes=>chapter.classes;
- string[] attributes=>chapter.attributes;
- float row;
- void InitUI(){
-    var go=new GameObject("Véu",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
-    canvas=go.GetComponent<RectTransform>();go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
-    var sc=go.GetComponent<CanvasScaler>();sc.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;sc.referenceResolution=new Vector2(1280,720);sc.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
-    new GameObject("Eventos",typeof(EventSystem),typeof(InputSystemUIInputModule));
-    font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-    sensitivity=PlayerPrefs.GetFloat("sens",.11f);AudioListener.volume=PlayerPrefs.GetFloat("vol",.8f);
-    audioBed.volume=PlayerPrefs.GetFloat("mus",.5f);audioBed.effects=PlayerPrefs.GetFloat("fx",.7f);
- }
- RectTransform Box(Transform parent,float x,float y,float w,float h,string color=null,float opacity=.9f){
-    var r=new GameObject("Papel",typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(parent,false);
-    r.anchorMin=r.anchorMax=r.pivot=Vector2.up;r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);
-    if(color!=null){var c=Tint(color);c.a=opacity;r.gameObject.AddComponent<Image>().color=c;}return r;
- }
- Text Label(Transform p,string s,float x,float y,float w,float h,int size=20,string color=Paper,TextAnchor align=TextAnchor.MiddleLeft){
-    var t=Box(p,x,y,w,h).gameObject.AddComponent<Text>();t.font=font;t.fontSize=size;t.color=Tint(color);t.text=s;t.alignment=align;t.raycastTarget=false;t.supportRichText=false;t.verticalOverflow=VerticalWrapMode.Overflow;return t;
- }
- void Choice(string name,System.Action act){
-    var r=Box(panel,42,row,365,39,"281F2C",.95f);row+=45;
-    var b=r.gameObject.AddComponent<Button>();b.targetGraphic=r.GetComponent<Image>();var c=b.colors;c.highlightedColor=Tint("FFB994");c.colorMultiplier=1.6f;b.colors=c;
-    Box(r,0,0,3,39,Red);Label(r,name,16,0,345,39,18);
-    b.onClick.AddListener(()=>{if(!connecting)act();});
- }
- void Field(string value,System.Action<string> set){
-    var r=Box(panel,42,row,365,39,"343547");row+=46;
-    var f=r.gameObject.AddComponent<InputField>();f.textComponent=Label(r,"",12,0,340,39);f.targetGraphic=r.GetComponent<Image>();f.characterLimit=18;f.text=value;f.onValueChanged.AddListener(s=>set(s));
- }
- void Show(string next){
-    page=next;bool play=next=="jogo";
-    Cursor.visible=!play;Cursor.lockState=play?CursorLockMode.Locked:CursorLockMode.None;
-    if(panel){panel.gameObject.SetActive(false);Destroy(panel.gameObject);}
-    if(preview!=null){Destroy(preview.root.gameObject);preview=null;}
-    panel=Box(canvas,0,0,play?1280:450,720,play?null:"0E101B");
-    if(play){
-       panel.anchorMin=panel.anchorMax=panel.pivot=new Vector2(.5f,.5f);
-       stats=Label(Box(panel,20,20,385,116,"101521",.83f),"",14,4,360,108,17);
-       party=Label(panel,"",35,140,390,110,16,Ice);
-       objective=Label(Box(panel,785,20,466,104,"101521",.83f),"",9,0,445,104,18,Paper,TextAnchor.MiddleRight);
-       warning=Label(panel,"",180,200,920,125,36,"FF7766",TextAnchor.MiddleCenter);
-       prompt=Label(Box(panel,220,600,840,90,"101521",.82f),"",8,0,824,90,19,Paper,TextAnchor.MiddleCenter);return;
+    const string Ivory="F6EBD6",Amber="E0BC7F",Muted="B5B7B4",Dark="071018",SpiritBlue="8EE5E4",Vermilion="CF463A";
+    const TextAnchor Center=TextAnchor.MiddleCenter,Right=TextAnchor.MiddleRight;
+    RectTransform canvas,panel;
+    Font serif,sans;
+    Figure preview;
+    float previewAngle,previewZoom=1,row;
+    string[] classes=>chapter.classes;
+    string[] attributes=>chapter.attributes;
+    CanvasGroup veil;
+    float fadedAt;
+
+    void InitUI(){
+        var go=new GameObject("Véu",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+        canvas=go.GetComponent<RectTransform>();
+        go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+        var sc=go.GetComponent<CanvasScaler>();
+        sc.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        sc.referenceResolution=new Vector2(1280,720);
+        sc.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
+        new GameObject("Eventos",typeof(EventSystem),typeof(InputSystemUIInputModule));
+        serif=Resources.Load<Font>("NoroiFonts/Marcellus-Regular");
+        sans=Resources.Load<Font>("NoroiFonts/AlegreyaSans-Medium");
+        if(!sans)sans=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        if(!serif)serif=sans;
+        sensitivity=PlayerPrefs.GetFloat("sens",.11f);
+        AudioListener.volume=PlayerPrefs.GetFloat("vol",.8f);
+        audioBed.volume=PlayerPrefs.GetFloat("mus",.5f);
+        audioBed.effects=PlayerPrefs.GetFloat("fx",.7f);
     }
-    Label(panel,"N O R O I",42,24,380,75,54);
-    Label(panel,"O   V A L E   D A S   L E M B R A N Ç A S",46,91,390,30,14,Ice);
-    Box(panel,45,130,350,2,Red);row=155;
-    switch(page){
-       case "menu":
-          Choice("Jogar   /   "+profile.name,()=>Begin(0));Choice("Criar sessão",()=>Begin(1));Choice("Entrar em sessão",()=>Show("ip"));
-          Choice("Personagem",()=>Show("personagem"));Choice("Configurações",()=>Show("config"));Choice("Créditos",()=>Show("creditos"));Choice("Sair",Application.Quit);
-          Label(panel,error,44,490,355,120,16,Gold);break;
-       case "ip":
-          Label(panel,"IPv4 do anfitrião    /    TCP 27470",44,row,360,40);row+=45;
-          Field(address,s=>address=s);Choice("Conectar",()=>Begin(2));Back();break;
-       case "creditos":
-          Label(panel,"João e Diego\n\nAldeia de Kurohana   /   Capítulo I\nModelos e áudio procedurais provisórios",44,row,355,170);row+=190;Back();break;
-       case "personagem":
-          preview=new Figure(null,profile);preview.root.position=new Vector3(0,0,-3);preview.root.Rotate(0,165,0);
-          Field(profile.name,s=>profile.name=s);
-          if(profile.cleared==0)Choice("Classe   /   "+classes[profile.role],()=>Change(ref profile.role,3));
-          else {Label(panel,classes[profile.role],42,row,365,39);row+=45;}
-          Choice("Rosto   /   "+(profile.face+1),()=>Change(ref profile.face));
-          Choice("Cabelo   /   "+(profile.hair+1),()=>Change(ref profile.hair));
-          Choice("Cor   /   "+(profile.dye==0?"Preto":"Prata"),()=>Change(ref profile.dye));
-          Choice("Pele   /   "+(profile.skin+1),()=>Change(ref profile.skin));
-          Choice("Altura   /   "+(profile.height+1),()=>Change(ref profile.height,3));
-          Choice("Porte   /   "+(profile.body+1),()=>Change(ref profile.body,3));
-          Choice("Salvar e voltar",()=>{if(string.IsNullOrWhiteSpace(profile.name))profile.name="Akira";save.Write(profile);Show("menu");});break;
-       case "config":
-          Choice("Tela cheia   /   "+(Screen.fullScreen?"Sim":"Não"),()=>Screen.fullScreen=!Screen.fullScreen);
-          Choice("Resolução   /   1280 × 720",()=>Screen.SetResolution(1280,720,Screen.fullScreen));
-          Choice("Resolução   /   1920 × 1080",()=>Screen.SetResolution(1920,1080,Screen.fullScreen));
-          Choice("Qualidade   /   "+QualitySettings.names[QualitySettings.GetQualityLevel()],()=>{QualitySettings.SetQualityLevel((QualitySettings.GetQualityLevel()+1)%QualitySettings.names.Length);Show("config");});
-          Option("Mouse","sens",sensitivity*3,v=>sensitivity=.01f+v*.3f);
-          Option("Volume geral","vol",AudioListener.volume,v=>AudioListener.volume=v);
-          Option("Música","mus",audioBed.volume,v=>audioBed.volume=v);Option("Efeitos","fx",audioBed.effects,v=>audioBed.effects=v);
-          Back();break;
-       case "pausa":
-          Choice("Continuar",()=>Show("jogo"));Choice("Inventário",()=>Show("bolsa"));Choice("Configurações",()=>Show("config"));Choice("Voltar ao menu",Leave);
-          if(!solo)Label(panel,"A sessão continua durante o menu.",42,row,360,55,16,Ice);break;
-       case "bolsa":
-          var w=session.world;
-          string list=profile.name+"   /   Nível "+(1+profile.xp/300)+"   /   "+profile.xp+" XP\nLâmina ritual   •   Ervas × "+session.Me?.herbs+"\n";
-          for(int i=0;i<6;i++)if((w.items&(1<<i))!=0)list+="\n"+Kurohana.Names[i];
-          if(profile.cleared!=0)list+="\nFio de Fusuma   •   Purificada";
-          Label(panel,list,42,row,365,244,18);row+=255;
-          if(profile.cleared!=0 && profile.spent==0){
-             for(int i=0;i<3;i++){int k=i;Choice("+1   "+attributes[profile.role*3+k],()=>{profile.Spend(k);save.Write(profile);Show("bolsa");});}
-          }
-          Choice("Voltar",()=>Show("jogo"));break;
+
+    void LateUpdate(){
+        if(veil && veil.alpha<1)veil.alpha=Mathf.SmoothStep(.2f,1,(Time.unscaledTime-fadedAt)*5);
+        if(connecting && connectText)connectText.text="Procurando o anfitrião…";
     }
- }
- void Back()=>Choice("Voltar",()=>Show(session==null?"menu":"pausa"));
- void Change(ref int value,int n=2){value=(value+1)%n;Show("personagem");}
- void Option(string name,string key,float value,System.Action<float> write){
-    Choice(name+"   /   "+Mathf.RoundToInt(value*100)+"%",()=>{var v=value>.89f?0:value+.1f;write(v);PlayerPrefs.SetFloat(key,key=="sens"?sensitivity:v);Show("config");});
- }
- void Hud(World w,Actor a){
-    string resource=a.profile.role==0?"Fé":a.profile.role==1?"Instinto":"Essência";
-    stats.text=$"{a.profile.name}    /    {classes[a.profile.role]}\nVida {a.hp:0}     Vigor {a.energy:0}     {resource} {a.power:0}\nQ  Técnica {a.cd:0}s    R  Forma    H  Erva × {a.herbs}\nF  Pesado   •   Tab  Bolsa   •   Esc  Menu";
-    int f=0,m=0;
-    for(int i=0;i<3;i++){f+=(w.items>>i)&1;m+=(w.items>>(i+3))&1;}
-    string goal=w.stage switch{
-       Stage.Santuario=>"Aproxime-se do portão e atravesse o Véu",
-       Stage.Investigacao=>"Investigue as casas ou invoque Fusuma no torii ao norte",
-       Stage.Confronto=>$"Fusuma   {w.enemies[0].hp:0} PV   /   Ecos   {w.enemies[1].hp:0}  •  {w.enemies[2].hp:0}",
-       Stage.Derrotada=>"Os fios se rompem…",Stage.Descanso=>"Volte à aldeia. Procure a casa, as flores e o torii",
-       _=>"Fusuma purificada   •   Abra a bolsa com Tab"};
-    objective.text=$"K U R O H A N A    /    I\n{goal}\nFragmentos   {f}/3      Lembranças   {m}/3";
-    int n=Kurohana.Near(w,a);
-    prompt.text=a.read>0?a.note:n>=0?"[ E ]   "+(n>=20?"Reviver aliado":Kurohana.Names[n]):w.stage==Stage.Purificada?"+300 XP    /    Fio de Fusuma    /    Ponto de evolução":"WASD   Andar     Shift   Correr     Espaço   Esquiva     Mouse   Golpear / Defender";
-    warning.text=a.hp<=0?"Aguarde um aliado":a.execution>0?"O fio apertou":a.call>0?a.profile.name+"…\nPARE.":w.stage==Stage.Purificada && w.timer>0?"“Você se lembrou de mim.\nAgora posso voltar para casa.”":a.root>0?"Preso pelos fios":"";
-    party.text="";foreach(var b in w.party)if(b!=null && b!=a)party.text+=$"{b.profile.name}    {b.hp:0} PV\n";
- }
+
+    static RectTransform Box(Transform parent,float x,float y,float w,float h,string color=null,float opacity=1){
+        var r=new GameObject("Papel",typeof(RectTransform)).GetComponent<RectTransform>();
+        r.SetParent(parent,false);
+        r.anchorMin=r.anchorMax=r.pivot=Vector2.up;
+        r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);
+        if(color!=null){
+            var c=Tint(color);c.a=opacity;
+            var img=r.gameObject.AddComponent<Image>();img.color=c;img.raycastTarget=false;
+        }
+        return r;
+    }
+    static InkMark Mark(Transform parent,G symbol,float x,float y,float w,float h,string hex,float opacity=1){
+        var r=Box(parent,x,y,w,h);
+        var art=r.gameObject.AddComponent<InkMark>();
+        art.glyph=symbol;art.raycastTarget=false;
+        var c=Tint(hex);c.a=opacity;art.color=c;
+        return art;
+    }
+    Text Label(Transform parent,string text,float x,float y,float w,float h,int size=20,string color=Ivory,TextAnchor align=TextAnchor.MiddleLeft,bool roman=false){
+        var t=Box(parent,x,y,w,h).gameObject.AddComponent<Text>();
+        t.font=roman?serif:sans;t.fontSize=size;t.color=Tint(color);t.text=text;
+        t.raycastTarget=false;t.alignment=align;t.supportRichText=false;
+        t.verticalOverflow=VerticalWrapMode.Overflow;
+        var shadow=t.gameObject.AddComponent<Shadow>();
+        shadow.effectDistance=new Vector2(1,-1);
+        shadow.effectColor=new Color(0,.015f,.034f,.86f);
+        return t;
+    }
+
+    void ActionAt(Transform parent,string label,float x,float y,float width,float height,Action effect,bool emphasized=false,int size=20,bool middle=false){
+        var r=Box(parent,x,y,width,height);r.name=label;
+        var wash=Mark(r,middle?G.Mist:G.Stroke,0,0,width,height,"FFFFFF");wash.raycastTarget=true;
+        var b=r.gameObject.AddComponent<Button>();b.targetGraphic=wash;
+        var c=b.colors;c.fadeDuration=.14f;
+        c.normalColor=emphasized?new Color(.53f,.11f,.10f,.91f):new Color(.22f,.22f,.21f,.055f);
+        c.highlightedColor=c.selectedColor=new Color(.76f,.25f,.15f,.85f);
+        c.pressedColor=new Color(.88f,.49f,.2f,.98f);b.colors=c;
+        if(!middle){
+            Mark(r,G.Seal,11,height*.5f-8,16,16,Amber);
+            Mark(r,G.Rhombus,15,height*.5f-4,8,8,emphasized?Ivory:Amber);
+        }
+        Label(r,label,middle?0:39,0,middle?width:width-45,height,size,emphasized?Ivory:"E9DFC9",middle?Center:TextAnchor.MiddleLeft,true);
+        b.onClick.AddListener(()=>{if(!connecting)effect();});
+    }
+    void Choice(string label,Action effect,bool strong=false){
+        ActionAt(panel,label,65,row,385,43,effect,strong,21);row+=47;
+    }
+    void Field(string caption,string value,Action<string> set){
+        Label(panel,caption,75,row,110,42,17,Amber);
+        var r=Box(panel,192,row,270,40,Dark,.63f);
+        var img=r.GetComponent<Image>();img.raycastTarget=true;
+        Box(r,0,39,270,1,Amber,.65f);
+        var f=r.gameObject.AddComponent<InputField>();f.targetGraphic=img;
+        f.textComponent=Label(r,"",10,0,250,40,21);
+        f.characterLimit=18;f.customCaretColor=true;f.caretColor=Tint(Ivory);
+        f.selectionColor=new Color(.6f,.32f,.18f,.65f);
+        f.text=value;f.onValueChanged.AddListener(s=>set(s));row+=51;
+    }
+    void Heading(string title,string kicker){
+        Mark(panel,G.Crest,64,46,36,36,Amber);
+        Label(panel,kicker,116,44,410,40,16,Amber);
+        Label(panel,title,64,83,485,68,42,Ivory,TextAnchor.MiddleLeft,true);
+        Mark(panel,G.Shade,65,155,440,1,Amber);
+        row=181;
+    }
+
+    Text connectText;
+    void Show(string next){
+        bool changed=page!=next;
+        page=next;bool play=page=="jogo";
+        Cursor.visible=!play;Cursor.lockState=play?CursorLockMode.Locked:CursorLockMode.None;
+        if(panel){panel.gameObject.SetActive(false);Destroy(panel.gameObject);}
+        if(preview!=null){Destroy(preview.root.gameObject);preview=null;}
+        panel=Box(canvas,0,0,1280,720);
+        panel.anchorMin=panel.anchorMax=panel.pivot=new Vector2(.5f,.5f);
+        panel.name=page;
+        veil=panel.gameObject.AddComponent<CanvasGroup>();fadedAt=Time.unscaledTime;
+        veil.alpha=changed?.2f:1;
+        if(play){BuildHud();return;}
+        var wash=Box(panel,0,0,1280,720,Dark,page=="bolsa"?.89f:session!=null?.50f:.07f);
+        wash.anchorMin=Vector2.zero;wash.anchorMax=Vector2.one;wash.offsetMin=wash.offsetMax=Vector2.zero;
+        Mark(panel,G.Shade,-120,0,870,720,Dark,.99f);
+        Mark(panel,G.Shade,-40,0,page=="menu"?510:620,720,Dark,.79f);
+        switch(page){
+            case "menu": TitleMenu();break;
+            case "ip":
+                Heading("Entrar em sessão","C O O P E R A T I V O");
+                Label(panel,"Endereço IPv4 do anfitrião   /   TCP 27470",72,row,430,45,19,Muted);row+=61;
+                Field("Endereço",address,s=>address=s);
+                row+=15;Choice("Conectar",()=>Begin(2),true);Back();
+                connectText=Label(panel,"",76,row+18,370,40,20,Amber);break;
+            case "creditos":
+                Heading("Créditos","O   V A L E   D A S   L E M B R A N Ç A S");
+                Label(panel,"João   &   Diego",69,196,445,55,30,Ivory,TextAnchor.MiddleLeft,true);
+                Label(panel,"Criação e direção de NOROI",71,250,422,34,19,Amber);
+                Label(panel,"Tipografia\nMarcellus   /   Brian J. Bonislawsky, Astigmatic\nAlegreya Sans   /   The Alegreya Sans Project Authors\nSIL Open Font License 1.1",71,313,480,127,18,Muted);
+                row=505;Back();break;
+            case "personagem":
+                if(changed){previewAngle=0;previewZoom=1;}
+                CharacterMenu();break;
+            case "config": SettingsMenu();break;
+            case "pausa":
+                Heading(solo?"Pausa":"Sessão ativa","K U R O H A N A     /     I");
+                Choice("Continuar",()=>Show("jogo"),true);
+                Choice("Inventário",()=>Show("bolsa"));Choice("Configurações",()=>Show("config"));Choice("Voltar ao menu",Leave);
+                if(!solo)Label(panel,"O mundo continua em movimento.",73,row+10,405,45,18,SpiritBlue);
+                Label(panel,"Movimento    WASD       Corrida    Shift       Esquiva    Espaço\nAtaque    Mouse esq.       Defesa    Mouse dir.       Pesado    F\nTécnica    Q      Forma    R      Erva    H      Interação    E\nInventário    Tab       Menu    Esc",73,494,485,146,18,Muted);break;
+            case "bolsa":
+                if(changed)selectedItem=0;
+                Inventory();break;
+        }
+    }
+
+    void TitleMenu(){
+        Mark(panel,G.Sun,157,36,152,152,"AF3025",.86f);
+        Mark(panel,G.Crest,210,50,45,45,Amber,.87f);
+        Label(panel,"N O R O I",41,77,383,117,78,Ivory,Center,true);
+        Label(panel,"O   V A L E   D A S   L E M B R A N Ç A S",40,184,383,33,16,Amber,Center);
+        Mark(panel,G.Mist,60,231,340,1.5f,Amber,.82f);
+        Mark(panel,G.Rhombus,224,226,12,12,Amber);
+        row=273;
+        Choice("Jogar",()=>Begin(0),true);
+        Choice("Criar sessão",()=>Begin(1));
+        Choice("Entrar em sessão",()=>Show("ip"));
+        Choice("Personagem",()=>Show("personagem"));
+        Choice("Configurações",()=>Show("config"));
+        Choice("Créditos",()=>Show("creditos"));
+        Choice("Sair",Application.Quit);
+        if(string.IsNullOrWhiteSpace(error)){
+            Mark(panel,G.Shade,71,623,335,1,Amber,.45f);
+            Label(panel,profile.name+"     /     "+classes[profile.role],75,636,472,47,18,"DDC8A5");
+        }else Label(panel,error,74,619,440,73,17,"FFB29C");
+    }
+    void Back()=>Choice("Voltar",()=>Show(session==null?"menu":"pausa"));
+
+    void CharacterMenu(){
+        Heading("Seu Portador","P E R S O N A G E M");
+        preview=new Figure(null,profile);preview.root.position=new Vector3(0,0,-3);
+        preview.root.Rotate(0,165+previewAngle,0);
+        Field("Nome",profile.name,s=>profile.name=s);
+        if(profile.cleared==0)Cycle("Classe",classes[profile.role],d=>Change(ref profile.role,d,3));
+        else{Label(panel,classes[profile.role],73,row,390,43,20,Amber);row+=43;}
+        Cycle("Rosto","Traços "+(profile.face+1),d=>Change(ref profile.face,d));
+        Cycle("Cabelo","Estilo "+(profile.hair+1),d=>Change(ref profile.hair,d));
+        Cycle("Cor do cabelo",profile.dye==0?"Preto":"Prata",d=>Change(ref profile.dye,d));
+        Cycle("Pele","Tom "+(profile.skin+1),d=>Change(ref profile.skin,d));
+        Cycle("Altura",new[]{"Baixa","Média","Alta"}[profile.height],d=>Change(ref profile.height,d,3));
+        Cycle("Porte",new[]{"Leve","Médio","Robusto"}[profile.body],d=>Change(ref profile.body,d,3));
+        row+=32;
+        Choice("Salvar e voltar",()=>{
+            profile.name=string.IsNullOrWhiteSpace(profile.name)?"Akira":profile.name.Trim();
+            save.Write(profile);Show("menu");
+        },true);
+        Mark(panel,G.Mist,635,633,460,58,Dark,.8f);
+        ActionAt(panel,"Girar  −",675,638,120,48,()=>previewAngle-=30,false,18,true);
+        ActionAt(panel,previewZoom>1?"Afastar":"Aproximar",795,638,140,48,()=>{previewZoom=previewZoom>1?1:1.4f;Show("personagem");},false,18,true);
+        ActionAt(panel,"Girar  +",935,638,120,48,()=>previewAngle+=30,false,18,true);
+    }
+    void Change(ref int value,int step,int count=2){value=(value+step+count)%count;Show("personagem");}
+    void Cycle(string label,string value,Action<int> step){
+        Label(panel,label,75,row,170,40,18,Muted);
+        ActionAt(panel,"‹",209,row,38,39,()=>step(-1),false,26,true);
+        Label(panel,value,246,row,195,39,18,Ivory,Center);
+        ActionAt(panel,"›",440,row,38,39,()=>step(1),false,26,true);
+        Mark(panel,G.Shade,70,row+40,438,1,Muted,.23f);
+        row+=43;
+    }
+
+    void SettingsMenu(){
+        Heading("Configurações","I M A G E M    /    S O M");
+        var qualities=new[]{"Baixo","Médio","Alto","Ultra"};
+        Cycle("Qualidade",qualities[VisualQuality.Level],d=>{
+            VisualQuality.Apply((VisualQuality.Level+4+d)%4);Show("config");
+        });
+        Cycle("Tela cheia",Screen.fullScreen?"Sim":"Não",d=>{
+            Screen.fullScreen=!Screen.fullScreen;StartCoroutine(AfterResize());
+        });
+        Cycle("Resolução",Screen.width+" × "+Screen.height,d=>{
+            int[] widths={1280,1600,1920};
+            int i=Screen.width<1440?0:Screen.width<1760?1:2;
+            int w=widths[(i+d+3)%3];
+            Screen.SetResolution(w,w*9/16,Screen.fullScreen);StartCoroutine(AfterResize());
+        });
+        Cycle("Tremor de câmera",VisualQuality.Shake?"Sim":"Não",d=>{VisualQuality.Shake=!VisualQuality.Shake;Show("config");});
+        Cycle("Clarões intensos",VisualQuality.Flashes?"Sim":"Não",d=>{VisualQuality.Flashes=!VisualQuality.Flashes;Show("config");});
+        row+=11;
+        Dial("Sensibilidade","sens",Mathf.InverseLerp(.01f,.31f,sensitivity),v=>sensitivity=.01f+v*.3f);
+        Dial("Volume geral","vol",AudioListener.volume,v=>AudioListener.volume=v);
+        Dial("Música","mus",audioBed.volume,v=>audioBed.volume=v);
+        Dial("Efeitos","fx",audioBed.effects,v=>audioBed.effects=v);
+        row+=23;Back();
+    }
+    System.Collections.IEnumerator AfterResize(){
+        yield return null;yield return null;
+        if(page=="config")Show("config");
+    }
+    void Dial(string label,string key,float initial,Action<float> write){
+        Label(panel,label,75,row,147,41,18,Muted);
+        var r=Box(panel,222,row,195,40,Dark,0);
+        r.GetComponent<Image>().raycastTarget=true;
+        Box(r,0,18,195,4,"627171",.65f);
+        var rail=Box(r,0,18,195,4);
+        var fill=Box(rail,0,0,0,0,Amber);
+        fill.offsetMin=fill.offsetMax=Vector2.zero;
+        var handle=Mark(rail,G.Rhombus,0,0,16,16,Ivory).rectTransform;
+        handle.pivot=new Vector2(.5f,.5f);handle.anchoredPosition=Vector2.zero;
+        var v=Label(panel,Mathf.RoundToInt(initial*100)+"%",414,row,56,41,17,Ivory,Right);
+        var slider=r.gameObject.AddComponent<Slider>();slider.fillRect=fill;slider.handleRect=handle;
+        slider.targetGraphic=handle.GetComponent<InkMark>();slider.value=initial;
+        slider.onValueChanged.AddListener(n=>{
+            write(n);PlayerPrefs.SetFloat(key,key=="sens"?sensitivity:n);v.text=Mathf.RoundToInt(n*100)+"%";
+        });
+        row+=43;
+    }
 }
 }
-
-
