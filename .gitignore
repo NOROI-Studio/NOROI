@@ -19,3 +19,7 @@ MemoryCaptures/
 *.ulf
 *.tmp
 .DS_Store
+
+*.slnx
+.vsconfig
+

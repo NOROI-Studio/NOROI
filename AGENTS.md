@@ -1,0 +1,2 @@
+# NOROI
+Leia STATUS.md, GDD.md e ARCHITECTURE.md. Trabalhe em branch própria sem alterar a principal. Preserve .meta e serialização em texto. Não publique builds, chaves ou arquivos locais de jogadores. Para mudanças de jogabilidade, áudio, menus e serviços use craft-game-floors. Valide Tests/Run.ps1 e o Editor. Separe resultados de compilação, execução e teste com jogadores reais. Atualize STATUS.md e CHANGELOG.md.

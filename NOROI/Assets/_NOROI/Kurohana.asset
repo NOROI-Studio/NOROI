@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf219422633f495409f751027cd45e06, type: 3}
+  m_Name: Kurohana
+  m_EditorClassIdentifier: Assembly-CSharp::Noroi.ChapterData
+  attributes:
+  - Poder espiritual
+  - "For\xE7a marcial"
+  - "Prote\xE7\xE3o"
+  - "Resist\xEAncia"
+  - Agilidade
+  - "T\xE9cnica"
+  - Afinidade espectral
+  - "Poder demon\xEDaco"
+  - "Distor\xE7\xE3o"
+  classes:
+  - Portador do Ofuda
+  - "Filho da Maldi\xE7\xE3o"
+  - Eco Consciente
+  stories:
+  - A agulha fechava feridas. Fusuma perde vitalidade.
+  - "Ela tentou proteger as crian\xE7as. Seus fios perdem for\xE7a."
+  - "O prefeito falsificou a acusa\xE7\xE3o. O selo bloqueia o ataque em \xE1rea."
+  - "A boneca guarda o \xFAltimo abra\xE7o da filha."
+  - Um fio negro ainda prende as flores do pente.
+  - "Sob dois rostos, uma palavra escrita a carv\xE3o. Mam\xE3e."
+  - 
+  - 
+  - 
+  - 
+  - "Tsuru  \u2022  Quando ela chamar seu nome, pare. At\xE9 o \xFAltimo sussurro."
+  - "Tetsu  \u2022  Procure a agulha na primeira casa \xE0 esquerda. Cuidado com o piso."
+  - "Hana  \u2022  Levaram a carta para a casa do prefeito, perto do santu\xE1rio."
+  affinity: 0
