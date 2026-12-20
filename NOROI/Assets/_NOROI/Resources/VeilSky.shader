@@ -30,6 +30,7 @@ Shader "Noroi/VeilSky" {
  float cover=smoothstep(.37,.8,cloud.r+.26*fine.g-.1*cloud.g);
  sky=lerp(sky,top*.7+float3(.08,.085,.115)*cloud.b+moon*.38*exp(-r*7),cover*.84);
  sky+=float3(.07,.08,.09)*fine.r*cloud.g;
+ sky*=lerp(float3(.135,.18,.32),float3(1,1,1),max(_Peace,1-smoothstep(.05,.16,r)));
  return half4(sky,1);
  }
  ENDHLSL

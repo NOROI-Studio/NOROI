@@ -1,0 +1,69 @@
+NOROI   /   SEDA
+Atenção: sustos repentinos e efeitos de terror. Desative Clarões intensos nas configurações para retirar o close da máscara.
+Três estalos e o aviso PARE sinalizam que você precisa ficar imóvel. Solte o direcional e não esquive. O ataque por desobediência preserva ao menos 1 PV.
+Fusuma não fala. Use o volume dos efeitos para ajustar os ruídos. A respiração indica de que lado ela está em relação ao herói. No final, acompanhe os pensamentos da mãe pelas legendas.
+Três agulhas marca sua posição três vezes. Saia de cada marca. Durante o Passo do luto, ela flanqueia antes de cortar o círculo violeta. Saia do círculo ou defenda no instante do golpe.
+Fogo da viúva mira sua posição. Desvie para o lado. Afaste-se do círculo da repulsão. Durante a fúria, resista por dez segundos. Quando ela recuar, siga-a e interrompa a cura com um golpe.
+A habilidade Q marca o local de cada impacto. O efeito permanece no ponto de lançamento. O botão central do mouse ativa ou libera a mira. Com a mira travada, a câmera acompanha o alvo até a distância de 28 metros.
+NOROI SOLO  |  CAPÍTULO I   |   A COSTUREIRA
+Windows 64 bits
+
+Extraia toda a pasta e abra NOROI-Solo.exe. Mantenha NOROI-Solo_Data ao lado do executável.
+Selecione Jogar solo para continuar. Se a vila já foi purificada, use Repetir caçada para enfrentar a maldição novamente.
+
+MOVIMENTO
+W A S D   Mover
+Mouse     Girar a câmera
+Ctrl esquerdo   Caminhar
+Shift esquerdo  Correr
+Espaço    Esquivar
+
+COMBATE
+Botão esquerdo   Atacar em sequência
+Botão direito    Defender
+F   Golpe forte
+Q   Habilidade
+R   Transformação
+H   Poção
+
+E   Interagir
+Tab Bolsa
+Esc Pausa
+F3  Desempenho
+
+A ÚLTIMA GARÇA
+Se a vila já estiver purificada, escolha Repetir caçada. O progresso anterior fica preservado.
+No duelo, pressione o botão central para travar o alvo. Defenda no instante do impacto para ganhar 15 de poder.
+Acerte três golpes leves consecutivos. A passiva aparece no painel ao lado do nível.
+Portador do Ofuda recupera até 12 PV. Filho da Maldição causa mais 16 de dano. Eco Consciente interrompe a conjuração.
+Derrote os Ecos e Fusuma. Cada derrota antes de reunir as seis lembranças prende Fusuma no centro por 20 segundos. Use E para recolher as lembranças.
+A última lembrança permite libertá-la. Vença Fusuma mais uma vez. Se ainda estiver presa, espere os fios se romperem.
+
+CAPÍTULO I   |   A COSTUREIRA
+O herói olha na direção da câmera. Use A e D para andar de lado e S para recuar. O golpe é orientado no início da animação.
+Com o botão central, a mira acompanha o alvo. Ajuste Música, Efeitos e Vozes em Configurações.
+A trilha Mortalha ganha uma camada de pulsação durante as perseguições. A área marcada no chão avisa onde a maldição vai atacar.
+Falas geradas localmente com Piper e tratadas por personagem. Modelos em português brasileiro
+Helena, brunodbarros, MIT  https://huggingface.co/brunodbarros/piper-tts-pt_BR-helena-medium
+Faber, Piper, dados CC0  https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/faber/medium
+
+DUELO
+Comandos de ataque podem ser antecipados em até 160 ms. A esquiva pode cancelar o golpe antes de acertar. Mova-se para fora dos fios antes que o selo feche. O impacto é calculado na hora do contato.
+Ajuste a qualidade no menu de configurações. F3 mostra o desempenho.
+Amostras de passos, tecido, impactos e lâminas adaptadas dos pacotes CC0 de Kenney
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/rpg-audio
+
+ARTE E ANIMAÇÃO
+Base humana e recursos adaptados de MakeHuman, CC0
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md
+Animações adaptadas do Universal Animation Library de Quaternius via KinemIQ, CC0
+https://github.com/Kinemiq/free-game-animations
+Licenças das fontes nos arquivos OFL desta pasta.
+
+
+
+
+
+Cortejo dos mortos   •   Quando Fusuma erguer um corpo, saia da marca vermelha. O impacto arremessa e desacelera quem estiver dentro.
+No Windows a qualidade inicial é Ultra. Em Full HD, o jogo renderiza internamente em 4K. Se o movimento perder fluidez, reduza a qualidade em Configurações.

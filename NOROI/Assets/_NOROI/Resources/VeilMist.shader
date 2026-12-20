@@ -16,7 +16,7 @@ Shader "Noroi/GroundMist" {
  float n=SAMPLE_TEXTURE2D(_NoiseTex,sampler_NoiseTex,uv+drift).r;
  n*=SAMPLE_TEXTURE2D(_NoiseTex,sampler_NoiseTex,uv*2.5-drift).g;
  float fade=smoothstep(2,7,length(i.world-_WorldSpaceCameraPos))*saturate(1-length(i.uv*2-1));
- return half4(.41,.54,.65,fade*n*_Opacity);
+ return half4(.09,.135,.206,fade*n*_Opacity);
  }
  ENDHLSL
  }

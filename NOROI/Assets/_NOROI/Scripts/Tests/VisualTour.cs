@@ -28,7 +28,7 @@ public sealed partial class NoroiGame {
     VisualQuality.Apply(1);
     yield return Photo("01_Menu");
     Show("personagem");previewAngle=7;yield return Photo("02_Portador");
-    Show("menu");Begin(0);
+    Show("menu");Begin();
     yield return Photo("03_Entrada",1.2f);
     var a=session.Me;var w=session.world;
     var draw=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");
@@ -68,9 +68,9 @@ public sealed partial class NoroiGame {
     pilot=new InputFrame();yield return new WaitForSeconds(2.5f);
     Debug.Log("FIGHT "+w.stage+" health "+a.hp+" bits "+w.items);
     if(w.stage==Stage.Descanso){
-       for(int i=3;i<6;i++){Place(Kurohana.X[i],Kurohana.Z[i],.3f);pilot.use=true;yield return null;yield return null;}
+       for(int j=3;j<9;j++){int i=Kurohana.Relic(j);Place(Kurohana.X[i],Kurohana.Z[i],.3f);pilot.use=true;yield return null;yield return null;}
        yield return Photo("10_Despedida",3.5f);
-       Place(0,4);yield return Photo("11_Purificada",5.1f);
+       Place(0,4);yield return Photo("11_Purificada",7.1f);
        Show("bolsa");yield return Photo("12_Inventario");
        Debug.Log("SAVE "+save.Load().xp+" XP "+save.Load().items+" bits");
     }

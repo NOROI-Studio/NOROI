@@ -8,6 +8,7 @@ namespace Noroi
     internal sealed class Joinery
     {
         readonly Transform root;
+        static Material distant;
         readonly List<Vector3> vertices = new List<Vector3>();
         readonly List<Vector2> uv = new List<Vector2>();
         readonly Dictionary<Material,List<int>> faces = new Dictionary<Material,List<int>>();
@@ -31,7 +32,32 @@ namespace Noroi
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
             root.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            root.gameObject.AddComponent<MeshRenderer>().sharedMaterials = materials;
+            var close=root.gameObject.AddComponent<MeshRenderer>();
+            close.sharedMaterials=materials;
+            if(faces.Count>=4){
+                // The silhouette uses a single vertex-lit material beyond the detailed range.
+                if(!distant)distant=new Material(Resources.Load<Shader>("Distance"));
+                var colors=new Color[vertices.Count];
+                var all=new List<int>();
+                foreach(var part in faces){
+                    Color c=part.Key.color.linear;
+                    c.a=part.Key.IsKeywordEnabled("_EMISSION")?1:0;
+                    foreach(int index in part.Value)colors[index]=c;
+                    all.AddRange(part.Value);
+                }
+                var proxy=new Mesh{name="Vista distante",indexFormat=mesh.indexFormat};
+                proxy.SetVertices(vertices);proxy.normals=mesh.normals;proxy.colors=colors;proxy.SetTriangles(all,0);
+                var far=Shapes.Group("Distante",root).gameObject;
+                far.AddComponent<MeshFilter>().sharedMesh=proxy;
+                var r=far.AddComponent<MeshRenderer>();r.sharedMaterial=distant;
+                r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                var lod=root.gameObject.AddComponent<LODGroup>();
+                lod.size=mesh.bounds.size.magnitude;
+                lod.localReferencePoint=mesh.bounds.center;
+                lod.SetLODs(new[]{new LOD(Clamp(lod.size/16,.11f,.64f),new Renderer[]{close}),
+                                  new LOD(.014f,new Renderer[]{r})});
+                proxy.UploadMeshData(true);
+            }
             mesh.UploadMeshData(true);
         }
         List<int> Triangles(Material mat)

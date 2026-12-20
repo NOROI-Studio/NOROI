@@ -58,7 +58,7 @@ public sealed class Grove {
     for(int side=-1;side<=1;side+=2){
        for(int zone=0;zone<6;zone++){
           float z=zone*10-10;
-          for(int j=0;j<7;j++)Pine(new Vector3(R(15,23)*side,0,z+R(0,10)),R(8,18));
+          for(int j=0;j<7;j++)Pine(new Vector3(R(24,30)*side,0,z+R(0,10)),R(8,18));
           if(zone==0||zone>=4)Pine(new Vector3(side*R(8.6f,13),0,z+R(0,9)),R(8,13));
           if(zone is 0 or 1 or 3 or 4){
              Vector3 p=new Vector3(side*R(5.1f,6.5f),0,zone==0?-3:zone==1?5:zone==3?22:31);
@@ -77,7 +77,34 @@ public sealed class Grove {
           Flush();
        }
     }
-    for(int i=0;i<21;i++)Pine(new Vector3(R(-22,22),0,R(51,59)),R(7,15));Flush();
+    for(int s=-1;s<=1;s+=2){
+       for(int i=0;i<14;i++)Pine(new Vector3(s*R(14,27),0,R(52,68)),R(8,16));
+       for(int i=0;i<48;i++){
+          float z=R(0,54), x=R(17,25);
+          if(i%3==0)Bamboo(new Vector3(s*x,0,z),R(3,7));
+          Flower(new Vector3(s*x,.03f,z),i%2==0);
+       }
+       Flush();
+    }
+    // Small, independently culled banks of grass on both sides of the ridge trail.
+    for(int s=-1;s<=1;s+=2){
+       for(int band=0;band<3;band++){
+          for(int j=0;j<112;j++){
+             var p=new Vector3(s*R(2.1f,14),.013f,46+band*7+R(0,7));
+             for(int k=0;k<11;k++){
+                var d=Rad(2.4f*k+R(0,.42f));
+                plants.Blade(p+d*R(.04f,.44f),d*R(.1f,.38f)+Up(R(.13f,.62f)),R(.016f,.045f),.09f,Color.Lerp(cedar,sage,R(0,1)));
+             }
+             if(j%9==0)Fern(p);
+             if(j%4==0)Flower(p,j%8==0);
+          }
+          Flush();
+       }
+       for(int i=0;i<4;i++)for(int k=0;k<5;k++)
+          Bamboo(new Vector3(s*R(6,9),0,49+i*5+R(-.6f,.6f)),R(3,7));
+       Flush();
+    }
+    for(int i=0;i<21;i++)Pine(new Vector3(R(-30,30),0,R(68,73)),R(7,15));Flush();
  }
  void Flush(){
     bark.Bake(root,"Cedro",Mat("584237",false,"wood"));
@@ -90,7 +117,7 @@ public sealed class Grove {
  }
  void Mountains(){
     for(int k=0;k<3;k++){
-       float r=57+10*k;
+       float r=80+10*k;
        for(int i=0;i<=640;i++){
           float t=i*Mathf.PI/320;
           var dir=Rad(t);
@@ -103,17 +130,18 @@ public sealed class Grove {
  }
  void Pine(Vector3 p,float h){
     var lean=Rad(R(0,6))*R(0,1.4f);bark.Stem(p-Up(.12f),p+lean+Up(h),h*.023f,.024f);
-    for(int j=0;j<36;j++){
-       float f=.21f+.77f*j/36;
+    int rings=VisualQuality.Level==0?12:VisualQuality.Level==1?19:30;
+    for(int j=0;j<rings;j++){
+       float f=.21f+.77f*j/rings;
        Vector3 a=p+(lean+Up(h))*f,axis=Rad(j*2.4f);
        float len=h*(1.11f-f)*R(.21f,.46f);
        var b=a+axis*len-Up(len*.15f);
        if(j%4==0)bark.Stem(a,b,.083f,.018f,4);
        Color c=Color.Lerp(fir,cedar,R(.05f,1));
-       for(int l=-2;l<=2;l++){
+       for(int l=-2;l<=2;l+=(VisualQuality.Level==0?2:1)){
           var d=Quaternion.Euler(0,15*l,0)*axis;
-          plants.Blade(a,d*(len*R(.75f,1.24f))-Up(.45f),.28f*len,.16f,c);
-          for(int m=0;m<2;m++)plants.Blade(b-axis*(m*len*.28f),d*.5f-Up(R(.36f,.86f)),.21f,.08f,c);
+          plants.Blade(a,d*(len*R(.75f,1.24f))-Up(.45f),(VisualQuality.Level==0?.47f:.28f)*len,.16f,c);
+          for(int m=0;m<(VisualQuality.Level==0?0:VisualQuality.Level<2?1:2);m++)plants.Blade(b-axis*(m*len*.28f),d*.5f-Up(R(.36f,.86f)),.21f,.08f,c);
        }
     }
  }

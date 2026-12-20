@@ -1,0 +1,103 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+
+namespace Noroi {
+public sealed class Soundscape {
+ const int Rate=24000;
+ readonly AudioSource calm, danger, wind, steps, strike, warning, chime, hurt;
+ readonly AudioClip dirt, wood, cut, impact, bell, call, threat;
+ readonly System.Random rng=new System.Random(731);
+ Actor actor;
+ int lastStrike, items, shrines;
+ float lastHit, lastWind, distance, px, pz, form;
+ bool called, paused;
+ public float volume=.5f,effects=.7f;
+ public Soundscape(GameObject go){
+    AudioSource Voice(string label,AudioClip loop=null){
+       var src=Shapes.Group(label,go.transform).gameObject.AddComponent<AudioSource>();
+       src.playOnAwake=false;src.dopplerLevel=0;src.spatialBlend=0;src.volume=0;
+       if(loop){src.loop=true;src.clip=loop;src.Play();}
+       return src;
+    }
+    calm=Voice("Vale",Bed(0));danger=Voice("Caçada",Bed(1));wind=Voice("Bambu",Bed(2));
+    steps=Voice("Passos");strike=Voice("Lâmina");warning=Voice("Aviso");
+    chime=Voice("Sino");hurt=Voice("Dano");
+    dirt=Effect(83,.17f,.32f);wood=Effect(154,.15f,.15f);
+    cut=Effect(310,.22f,.66f);impact=Effect(91,.29f,.41f);
+    bell=Effect(740,1.3f,.008f);call=Effect(392,1.85f,.055f);threat=Effect(196,.58f,.19f);
+ }
+ static AudioClip Clip(string name,float[] data){
+    var c=AudioClip.Create(name,data.Length,1,Rate,false);c.SetData(data,0);return c;
+ }
+ // Integral cycles over twelve seconds avoid a seam. Wind has a separate soft envelope.
+ AudioClip Bed(int layer){
+    var data=new float[Rate*12];float noise=0;
+    for(int i=0;i<data.Length;i++){
+       float u=i/(float)data.Length,t=u*12,p=2*PI*u;
+       if(layer==2){
+          noise+=.032f*((float)rng.NextDouble()*2-1-noise);
+          data[i]=noise*(.4f-.4f*Cos(p))*(.52f+.22f*Sin(3*p));continue;
+       }
+       if(layer==1){
+          float tick=t%.75f;
+          data[i]=.17f*Sin(2*PI*73*t)*Exp(-7*tick)*Min(1,tick*62)+.059f*Sin(110*p*12)*(.6f+.4f*Sin(16*p));
+       }else{
+          data[i]=(.067f*Sin(110*t*2*PI)+.044f*Sin(165*t*2*PI)+.025f*Sin(247*t*2*PI))*(.78f-.22f*Cos(2*p));
+       }
+    }
+    return Clip("Kurohana "+layer,data);
+ }
+ AudioClip Effect(float hz,float duration,float air){
+    var data=new float[RoundToInt(duration*Rate)];float noise=0;
+    for(int i=0;i<data.Length;i++){
+       float t=i/(float)Rate,u=i/(float)data.Length;
+       noise=Lerp(noise,(float)rng.NextDouble()*2-1,.26f);
+       float p=2*PI*hz*t*(1-air*.42f*u);
+       float tone=.21f*Sin(p)+.068f*Sin(2.013f*p);
+       data[i]=Clamp(tone*(1-air)+noise*air,-.46f,.46f)*Min(1,t*130)*Exp(-4*u)*Min(1,(1-u)*32);
+    }
+    return Clip("Som "+hz,data);
+ }
+ static void Cue(AudioSource src,AudioClip clip,float gain,float pitch=1){
+    src.clip=clip;src.pitch=pitch;src.volume=Clamp01(gain);src.Play();
+ }
+ public void Pause(){
+    if(!paused){called=false;steps.Stop();warning.Stop();strike.Stop();hurt.Stop();chime.Stop();paused=true;}
+    Mix(false,true);
+ }
+ void Mix(bool combat,bool quiet){
+    float fade=1-Exp(-4*Time.unscaledDeltaTime);
+    float v=Clamp01(volume)*(quiet?.24f:1);
+    calm.volume=Lerp(calm.volume,v*(combat?.29f:1),fade);
+    danger.volume=Lerp(danger.volume,combat?v:0,fade);
+    wind.volume=Lerp(wind.volume,Clamp01(effects)*(quiet?.08f:.35f),fade);
+ }
+ public void Play(World w,Actor a){
+    paused=false;
+    if(actor!=a){
+       actor=a;called=false;distance=lastHit=lastWind=form=0;
+       steps.Stop();strike.Stop();warning.Stop();chime.Stop();hurt.Stop();
+       if(a!=null){px=a.x;pz=a.z;items=w.items;shrines=w.shrines;lastStrike=a.strikes;}
+    }
+    Mix(w!=null&&(w.stage==Stage.Confronto||w.stage==Stage.Investigacao&&w.alerted),a!=null&&a.call>0);
+    if(a==null)return;
+    float d=Kurohana.Dist(px,pz,a.x,a.z);px=a.x;pz=a.z;
+    if(a.moving&&a.roll<=0&&d<1.5f){
+       distance+=d;
+       if(distance>=(a.running?1.68f:1.075f)){
+          distance=0;
+          bool inside=Abs(px)>7&&Abs(px)<14&&pz>6&&pz<30;
+          Cue(steps,inside?wood:dirt,effects*.42f,.94f+.12f*(float)rng.NextDouble());
+       }
+    }else distance=0;
+    if(a.flash>lastHit)Cue(hurt,impact,effects*.78f);
+    if(a.strikes!=lastStrike)Cue(strike,cut,effects*.82f,a.swing>.36f?.76f:1);
+    if(a.form>form||items!=w.items||shrines!=w.shrines)Cue(chime,bell,effects*.6f);
+    float windup=w.enemies.Length>0?w.enemies[0].wind:0;
+    if(a.call>0&&!called)Cue(warning,call,effects*.9f);
+    else if(windup>lastWind&&a.call<=0)Cue(warning,threat,effects*.73f);
+    called=a.call>0;lastWind=windup;lastHit=a.flash;lastStrike=a.strikes;
+    form=a.form;items=w.items;shrines=w.shrines;
+ }
+}
+}

@@ -38,7 +38,7 @@ namespace Noroi
             root=Group("Aldeia • madeira, telha e papel",parent);
             var seed=Random.state;
             Random.InitState(3465);
-            Gate(2,1); Gate(33,.86f);
+            Gate(2,1); Gate(33,.86f); Gate(59,1.12f);
             for(int i=0;i<6;i++)House(i);
             Well();
             Arena();

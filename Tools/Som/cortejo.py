@@ -1,0 +1,12 @@
+from pathlib import Path
+exec(Path('pressagio.py').read_text(encoding='utf-8-sig').split('for i in range(3):')[0])
+t=T(1.4)
+x=.52*breath(1.4,84,1.5,1.4)
+for j in range(8):mix(x,snap(360+36*j),.14*j,.37)
+mix(x,air(.66,160,2760),.75,.71)
+save('curse12',tails(x,.48,1.1),.81)
+t=T(1.2)
+x=(.59*texture(t,60,285)+np.sin(2*np.pi*(47*t-1.31*np.exp(-62*t))))*np.exp(-7*t)
+mix(x,air(.48,107,650),.02,.78)
+for j in range(7):mix(x,snap(283-j*18),.014*j,.47)
+save('break12',tails(np.tanh(x),.38,1.2),.86)

@@ -3,8 +3,11 @@ using static Noroi.Shapes;
 using static UnityEngine.Mathf;
 namespace Noroi {
 public static class Spirits {
+ static readonly System.Collections.Generic.Dictionary<(string,float,float),Material> fireCache=new();
  public static Material Fire(string color,float flow=0,float alpha=.65f){
-    var m=SurfaceLibrary.Special("Soul");var c=Tint(color);c.a=alpha;m.SetColor("_Color",c);m.SetFloat("_Flow",flow);return m;
+    var id=(color,flow,alpha);
+    if(fireCache.TryGetValue(id,out var cached)&&cached)return cached;
+    var m=SurfaceLibrary.Special("Soul");var c=Tint(color);c.a=alpha;m.SetColor("_Color",c);m.SetFloat("_Flow",flow);fireCache[id]=m;return m;
  }
  public static LineRenderer Line(Transform root,Material m,float size,int n=48){
     var l=Group("Filamento",root).gameObject.AddComponent<LineRenderer>();
@@ -53,13 +56,47 @@ public static class Spirits {
  }
 }
 sealed class Aura {
- readonly Transform circle,ties;
+ readonly Transform circle,ties,frost,dizzy;
+ readonly ParticleSystem blood;
+ readonly LineRenderer[] veins=new LineRenderer[3];
+ float prevDrain;
  readonly Material ritual;
  readonly TrailRenderer sword;
- readonly ParticleSystem flare;
+ readonly ParticleSystem flare,petals;
+ readonly Transform heal,passive,wave;readonly SpellBloom bloom;
+ readonly Material[] trails={Spirits.Fire("BAEDFF"),Spirits.Fire("FFD783"),Spirits.Fire("63FFCF"),Spirits.Fire("FF6443")};
+ float lastHeal,lastPulse;
  readonly Transform[] ofuda=new Transform[6];
+ readonly BladeArc arc;
+ readonly Transform sigil;readonly Invocation invocation;
+ readonly Light castLight;
  int strikes;float lastForm,lastCD;
- public Aura(Figure f){
+ public Aura(Figure f,int role){
+    frost=Spirits.Orbit(f.root,.6f,"61DEFF");
+    dizzy=Spirits.Orbit(f.root,.34f,"FFDB7A");
+    dizzy.localPosition=Vector3.up*1.92f;
+    for(int i=0;i<3;i++){
+       var p=Grove.Rad(i*2.094f)*.34f;
+       Orb(dizzy,"FDD677",p.x,0,p.z,.06f,true);
+       veins[i]=Spirits.Line(f.root,Spirits.Fire("D7132F"),.032f,17);
+       veins[i].useWorldSpace=true;
+    }
+    blood=Spirits.Sparks(f.root,"A50C21",.18f,0,.092f,2.52f,false);
+    blood.transform.localPosition=Vector3.up;
+    var drops=blood.main;drops.gravityModifier=.95f;
+    blood.GetComponent<ParticleSystemRenderer>().sharedMaterial=Mat("790516");
+    arc=new BladeArc(f.root);
+    bloom=new SpellBloom(f.root,false);
+    string hue=role==0?"75FFCA":role==1?"FF6433":"B09AFF";
+    castLight=Lamp(f.root,hue,0,1.4f,.61f,4,0);castLight.shadows=LightShadows.None;
+    invocation=new Invocation(f.root,role,hue);
+    sigil=Spirits.Orbit(f.root,.82f,hue);
+    sigil.localPosition=new Vector3(0,1.1f,1.15f);
+    heal=Spirits.Orbit(f.root,.72f,"61FFC0");
+    petals=Spirits.Sparks(f.root,"7AFFBE",.42f,0,.078f,1.65f,false);
+    petals.transform.localPosition=Vector3.up*.87f;
+    passive=Spirits.Orbit(f.root,1,"FFD376");
+    wave=Spirits.Orbit(f.root,1,role==1?"FF5432":role==0?"75FFCA":"CE9BFF");
     Spirits.Ember(f.flame);Spirits.Sparks(f.flame,Ice,.091f,18,.026f,.11f);
     circle=Spirits.Orbit(f.root,1.1f,Gold);
     for(int i=0;i<6;i++){
@@ -82,7 +119,48 @@ sealed class Aura {
     circle.gameObject.SetActive(a.form>0||a.cd>6.45f);circle.Rotate(0,Time.deltaTime*68,0);
     for(int i=0;i<6;i++)ofuda[i].localPosition=Grove.Rad(i*PI/3)+Vector3.up*(.86f+.29f*Sin(t*3+i));
     ties.gameObject.SetActive(a.root>0||a.execution>0);ties.Rotate(0,180*Time.deltaTime,0);
-    sword.emitting=a.swing>.04f;
+    heal.gameObject.SetActive(a.heal>0);
+    heal.localPosition=Vector3.up*(.08f+1.4f*(1-Clamp01(a.heal)));heal.Rotate(0,Time.deltaTime*156,0);
+    if(a.heal>lastHeal)petals.Emit(VisualQuality.Flashes?36:8);
+    lastHeal=a.heal;
+    passive.gameObject.SetActive(a.pulse>0);
+    passive.localScale=Vector3.one*(.6f+2.6f*(1-a.pulse/.72f));passive.Rotate(0,Time.deltaTime*215,0);
+    if(a.pulse>lastPulse)flare.Emit(VisualQuality.Flashes?24:5);
+    lastPulse=a.pulse;
+    frost.gameObject.SetActive(a.slow>0);dizzy.gameObject.SetActive(a.stun>0);
+    if(a.slow>0)frost.Rotate(0,-72*Time.deltaTime,0);
+    if(a.stun>0)dizzy.Rotate(0,380*Time.deltaTime,0);
+    if(a.drain>prevDrain)blood.Emit(VisualQuality.Flashes?38:12);
+    prevDrain=a.drain;
+    for(int k=0;k<3;k++){
+       var line=veins[k];line.enabled=a.drain>0&&w.Haunting;
+       if(!line.enabled)continue;
+       var e=w.enemies[0];var end=new Vector3(e.x,1.88f,e.z);
+       for(int j=0;j<=16;j++){
+          float u=j/16f;
+          line.SetPosition(j,Vector3.Lerp(f.root.position+Vector3.up,end,u)+Sin(PI*u)*(.36f*Grove.Rad(k*2.09f+t*11-u*5)+Vector3.up*(.42f+.26f*Sin(u*12-t*13+k))));
+       }
+    }
+    arc.Draw(a);invocation.Draw(a);
+    float age=7-a.cd;
+    bool charge=a.hp>0 && a.motion==5 && a.impact>0;
+    sigil.gameObject.SetActive(charge);
+    if(charge){
+       sigil.localScale=Vector3.one*Lerp(.19f,1.24f,age/.2f);
+       sigil.localRotation=Quaternion.Euler(90,age*490,0);
+    }
+    float pulse=a.hp>0?Clamp01(1-Abs(age-.2f)*3.6f):0;
+    castLight.enabled=pulse>0 && VisualQuality.Level>0 && VisualQuality.Flashes;
+    castLight.intensity=pulse*2.3f;
+    wave.gameObject.SetActive(age>=.2f && age<1.06f && a.hp>0);
+    if(wave.gameObject.activeSelf){
+       wave.position=new Vector3(a.castX,.115f,a.castZ);
+       bloom.Draw(wave.position,a.profile.role,Clamp01((age-.2f)/.86f),8);
+    }else bloom.Hide();
+    wave.localScale=Vector3.one*Lerp(.32f,8,Clamp01((age-.2f)/.86f));
+    sword.emitting=a.swing>.04f && a.motion!=5;
+    sword.sharedMaterial=trails[a.pulse>0?1:a.motion==4?3:a.motion==2?2:0];
+    sword.startWidth=a.pulse>0?.32f:a.motion==4?.24f:.12f;
     if(strikes!=a.strikes){strikes=a.strikes;flare.Emit(VisualQuality.Flashes?6:2);}
     if(a.form>lastForm||a.cd>lastCD)flare.Emit(VisualQuality.Flashes?45:8);
     lastForm=a.form;lastCD=a.cd;

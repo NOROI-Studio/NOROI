@@ -35,16 +35,16 @@ public sealed partial class NoroiGame {
         sensitivity=PlayerPrefs.GetFloat("sens",.11f);
         AudioListener.volume=PlayerPrefs.GetFloat("vol",.8f);
         audioBed.volume=PlayerPrefs.GetFloat("mus",.5f);
+        audioBed.voices=PlayerPrefs.GetFloat("voz",.86f);
         audioBed.effects=PlayerPrefs.GetFloat("fx",.7f);
     }
 
     void LateUpdate(){
         if(veil && veil.alpha<1)veil.alpha=Mathf.SmoothStep(.2f,1,(Time.unscaledTime-fadedAt)*5);
-        if(connecting && connectText)connectText.text="Procurando o anfitrião…";
     }
 
     static RectTransform Box(Transform parent,float x,float y,float w,float h,string color=null,float opacity=1){
-        var r=new GameObject("Papel",typeof(RectTransform)).GetComponent<RectTransform>();
+        var r=new GameObject("Papel",typeof(RectTransform),typeof(CanvasRenderer)).GetComponent<RectTransform>();
         r.SetParent(parent,false);
         r.anchorMin=r.anchorMax=r.pivot=Vector2.up;
         r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);
@@ -85,7 +85,7 @@ public sealed partial class NoroiGame {
             Mark(r,G.Rhombus,15,height*.5f-4,8,8,emphasized?Ivory:Amber);
         }
         Label(r,label,middle?0:39,0,middle?width:width-45,height,size,emphasized?Ivory:"E9DFC9",middle?Center:TextAnchor.MiddleLeft,true);
-        b.onClick.AddListener(()=>{if(!connecting)effect();});
+        b.onClick.AddListener(()=>{effect();});
     }
     void Choice(string label,Action effect,bool strong=false){
         ActionAt(panel,label,65,row,385,43,effect,strong,21);row+=47;
@@ -109,11 +109,10 @@ public sealed partial class NoroiGame {
         row=181;
     }
 
-    Text connectText;
     void Show(string next){
         bool changed=page!=next;
         page=next;bool play=page=="jogo";
-        Cursor.visible=!play;Cursor.lockState=play?CursorLockMode.Locked:CursorLockMode.None;
+        Cursor.visible=!play;Cursor.lockState=play&&!touchMode?CursorLockMode.Locked:CursorLockMode.None;
         if(panel){panel.gameObject.SetActive(false);Destroy(panel.gameObject);}
         if(preview!=null){Destroy(preview.root.gameObject);preview=null;}
         panel=Box(canvas,0,0,1280,720);
@@ -121,19 +120,13 @@ public sealed partial class NoroiGame {
         panel.name=page;
         veil=panel.gameObject.AddComponent<CanvasGroup>();fadedAt=Time.unscaledTime;
         veil.alpha=changed?.2f:1;
-        if(play){BuildHud();return;}
+        if(play){BuildHud();Extras();return;}
         var wash=Box(panel,0,0,1280,720,Dark,page=="bolsa"?.89f:session!=null?.50f:.07f);
         wash.anchorMin=Vector2.zero;wash.anchorMax=Vector2.one;wash.offsetMin=wash.offsetMax=Vector2.zero;
         Mark(panel,G.Shade,-120,0,870,720,Dark,.99f);
         Mark(panel,G.Shade,-40,0,page=="menu"?510:620,720,Dark,.79f);
         switch(page){
             case "menu": TitleMenu();break;
-            case "ip":
-                Heading("Entrar em sessão","C O O P E R A T I V O");
-                Label(panel,"Endereço IPv4 do anfitrião   /   TCP 27470",72,row,430,45,19,Muted);row+=61;
-                Field("Endereço",address,s=>address=s);
-                row+=15;Choice("Conectar",()=>Begin(2),true);Back();
-                connectText=Label(panel,"",76,row+18,370,40,20,Amber);break;
             case "creditos":
                 Heading("Créditos","O   V A L E   D A S   L E M B R A N Ç A S");
                 Label(panel,"João   &   Diego",69,196,445,55,30,Ivory,TextAnchor.MiddleLeft,true);
@@ -145,11 +138,10 @@ public sealed partial class NoroiGame {
                 CharacterMenu();break;
             case "config": SettingsMenu();break;
             case "pausa":
-                Heading(solo?"Pausa":"Sessão ativa","K U R O H A N A     /     I");
+                Heading("Pausa","K U R O H A N A     /     I");
                 Choice("Continuar",()=>Show("jogo"),true);
                 Choice("Inventário",()=>Show("bolsa"));Choice("Configurações",()=>Show("config"));Choice("Voltar ao menu",Leave);
-                if(!solo)Label(panel,"O mundo continua em movimento.",73,row+10,405,45,18,SpiritBlue);
-                Label(panel,"Movimento    WASD       Corrida    Shift       Esquiva    Espaço\nAtaque    Mouse esq.       Defesa    Mouse dir.       Pesado    F\nTécnica    Q      Forma    R      Erva    H      Interação    E\nInventário    Tab       Menu    Esc",73,494,485,146,18,Muted);break;
+                Label(panel,touchMode?"Arraste à esquerda para mover e até a borda para correr.\nDeslize à direita para girar a câmera. Toque em Mira para seguir o inimigo.\nUse Esquiva para cancelar o golpe antes do impacto.":"Movimento    WASD       Corrida    Shift       Esquiva    Espaço\nAtaque    Mouse esq.       Defesa    Mouse dir.       Pesado    F\nTécnica    Q      Forma    R      Erva    H      Interação    E\nInventário    Tab       Menu    Esc",73,494,485,146,18,Muted);break;
             case "bolsa":
                 if(changed)selectedItem=0;
                 Inventory();break;
@@ -164,9 +156,15 @@ public sealed partial class NoroiGame {
         Mark(panel,G.Mist,60,231,340,1.5f,Amber,.82f);
         Mark(panel,G.Rhombus,224,226,12,12,Amber);
         row=273;
-        Choice("Jogar",()=>Begin(0),true);
-        Choice("Criar sessão",()=>Begin(1));
-        Choice("Entrar em sessão",()=>Show("ip"));
+        Choice("Jogar solo",Begin,true);
+        if((profile.cleared&1)!=0)Choice("Repetir caçada",()=>{
+            Begin();
+            if(session==null)return;
+            var world=session.world;
+            world.stage=Stage.Santuario;
+            world.items=world.lamps=world.floors=0;
+            replay=true;
+        });
         Choice("Personagem",()=>Show("personagem"));
         Choice("Configurações",()=>Show("config"));
         Choice("Créditos",()=>Show("creditos"));
@@ -186,7 +184,7 @@ public sealed partial class NoroiGame {
         if(profile.cleared==0)Cycle("Classe",classes[profile.role],d=>Change(ref profile.role,d,3));
         else{Label(panel,classes[profile.role],73,row,390,43,20,Amber);row+=43;}
         Cycle("Rosto","Traços "+(profile.face+1),d=>Change(ref profile.face,d));
-        Cycle("Cabelo","Estilo "+(profile.hair+1),d=>Change(ref profile.hair,d));
+        Cycle("Cabelo",new[]{"Curto","Preso","Solto"}[profile.hair],d=>Change(ref profile.hair,d,3));
         Cycle("Cor do cabelo",profile.dye==0?"Preto":"Prata",d=>Change(ref profile.dye,d));
         Cycle("Pele","Tom "+(profile.skin+1),d=>Change(ref profile.skin,d));
         Cycle("Altura",new[]{"Baixa","Média","Alta"}[profile.height],d=>Change(ref profile.height,d,3));
@@ -221,9 +219,10 @@ public sealed partial class NoroiGame {
             Screen.fullScreen=!Screen.fullScreen;StartCoroutine(AfterResize());
         });
         Cycle("Resolução",Screen.width+" × "+Screen.height,d=>{
-            int[] widths={1280,1600,1920};
-            int i=Screen.width<1440?0:Screen.width<1760?1:2;
-            int w=widths[(i+d+3)%3];
+            int[] widths={1280,1600,1920,2560,3840};
+            int i=0;
+            while(i<widths.Length-1&&Screen.width>(widths[i]+widths[i+1])/2)i++;
+            int w=widths[(i+d+widths.Length)%widths.Length];
             Screen.SetResolution(w,w*9/16,Screen.fullScreen);StartCoroutine(AfterResize());
         });
         Cycle("Tremor de câmera",VisualQuality.Shake?"Sim":"Não",d=>{VisualQuality.Shake=!VisualQuality.Shake;Show("config");});
@@ -233,11 +232,12 @@ public sealed partial class NoroiGame {
         Dial("Volume geral","vol",AudioListener.volume,v=>AudioListener.volume=v);
         Dial("Música","mus",audioBed.volume,v=>audioBed.volume=v);
         Dial("Efeitos","fx",audioBed.effects,v=>audioBed.effects=v);
-        row+=23;Back();
+        Dial("Vozes","voz",audioBed.voices,v=>audioBed.voices=v);
+        row+=4;Back();
     }
     System.Collections.IEnumerator AfterResize(){
         yield return null;yield return null;
-        if(page=="config")Show("config");
+        VisualQuality.RefreshResolution();if(page=="config")Show("config");
     }
     void Dial(string label,string key,float initial,Action<float> write){
         Label(panel,label,75,row,147,41,18,Muted);

@@ -12,17 +12,17 @@ sealed class Land {
  public Land(Transform root){
     var t=Group("Estrada das oferendas",root);
     var land=new FieldMesh();
-    for(int i=0;i<9;i++){
-       for(int j=0;j<9;j++){
+    for(int i=0;i<13;i++){
+       for(int j=0;j<11;j++){
           for(int r=0;r<=16;r++)for(int s=0;s<=10;s++){
-             float x=-22.5f+i*5+s*.5f,z=-14+j*8+r*.5f;
+             float x=-32.5f+i*5+s*.5f,z=-14+j*8+r*.5f;
              int n=land.Add(new Vector3(x,Height(x,z),z),x*.28f,z*.28f);
              if(s>0&&r>0)land.Quad(n-12,n-1,n,n-11);
           }
-          land.Bake(t,"Barro",Mat("6E6052",false,"soil"),false,true);
+          if(j%3==2||j==10)land.Bake(t,"Barro",Mat("6E6052",false,"soil"),false,true);
        }
     }
-    for(int j=-10;j<=49;j++){
+    for(int j=-10;j<=66;j++){
        float delta=Sin(j*.36f)*.47f+Sin(j*.83f)*.18f;
        float u=j>32?1.32f:1;
        for(int i=-1;i<=1;i++){
@@ -40,10 +40,27 @@ sealed class Land {
     for(int j=0;j<64;j++){
        var v=Grove.Rad(j*.098175f)*8.6f;Pebble(1,v.x,v.z+41,.62f,.68f,R(.14f,.36f),7);
     }
+    // Two side trails loop around the houses and meet at the northern shrine.
+    foreach(int side in new[]{-1,1}){
+       Vector2[] route={new(0,-4),new(20,2),new(22,12),new(21,39),new(13,51),new(0,63)};
+       for(int k=1;k<route.Length;k++){
+          var start=route[k-1];var end=route[k];float dist=Vector2.Distance(start,end);
+          for(float u=0;u<dist;u+=.84f){
+             var pos=Vector2.Lerp(start,end,u/dist);
+             Pebble(1,side*pos.x+R(-.18f,.18f),pos.y,.75f,.62f,.065f,9);
+             Pebble(3,side*pos.x+R(-1.35f,1.35f),pos.y+.3f,.33f,.36f,.054f,7);
+          }
+       }
+    }
+    for(int i=0;i<100;i++){
+       var x=(i%2==0?-1:1)*R(3.4f,15);
+       var z=R(49,69);float radius=R(.26f,1.16f);
+       Pebble(i%3==0?3:1,x,z,radius,.82f*radius,R(.21f,.8f)*radius,8);
+    }
     string[] colors={"857F78","615F5B","646568","495534","506476","A75128"};
     for(int i=0;i<pieces.Length;i++)pieces[i].Bake(t,"Sedimentos",Mat(colors[i],false,i<3?"stone":i==3?"moss":i==4?"wet":"wood"),false);
     foreach(int s in new[]{-1,1}){
-       Fence(t,s*16,20,1,65);Fence(t,0,20+s*30,35,1);
+       Fence(t,s*28,30,1,84);Fence(t,0,30+s*40,58,1);
     }
  }
  static void Fence(Transform p,float x,float z,float w,float d){

@@ -26,22 +26,23 @@ public sealed partial class Figure {
             }
             m.Use(d.pants);
             m.Loft(u,origin,new[]{
-                (.327f,.064f,.068f,0f),(.356f,.088f,.09f,0f),(.384f,.086f,.095f,0f),
-                (.427f,.122f,.127f,0f),(.454f,.12f,.125f,.01f),(.486f,.128f,.135f,.01f),
-                (.55f,.129f,.14f,0f),(.63f,.125f,.148f,0f),(.766f,.13f,.151f,0f),
-                (.867f,.118f,.145f,0f),(.936f,.097f,.113f,0f),(.997f,.069f,.101f,0f)
-            },40,10,.086f,Weight,(a,t,y)=>P(0,.012f*Sin(2*a+t*16),0));
+                (.345f,.061f,.065f,0f),(.375f,.075f,.08f,0f),(.401f,.073f,.08f,.002f),
+                (.428f,.075f,.081f,.004f),(.466f,.069f,.076f,.015f),(.493f,.072f,.079f,.021f),
+                (.518f,.071f,.078f,.02f),(.544f,.077f,.089f,.014f),(.568f,.08f,.092f,.011f),
+                (.632f,.087f,.104f,.01f),(.72f,.094f,.115f,.007f),(.804f,.1f,.124f,.002f),
+                (.875f,.102f,.13f,-.01f),(.936f,.094f,.117f,0f),(.997f,.069f,.101f,0f)
+            },40,9,.043f,Weight,(a,t,y)=>P(0,.012f*Sin(2*a+t*16),0));
             // Open coat tails, one for each thigh.
             if(!ghost){
                 Vector3 Fold(float x,float t){
-                    float a=Lerp(.105f,PI-.22f,x);
-                    return P(s*(.033f+Sin(a)*(.166f+t*.077f)+.012f*Sin(28*x+t*2)),
-                        .995f-t*(.29f+.174f*x+.025f*Sin(9*x)),
-                        (.151f+.042f*t)*Cos(a)-.036f*t);
+                    float a=Lerp(.23f,PI-.27f,x);
+                    return P(s*(.033f+Sin(a)*(.168f+t*.064f)+.012f*Sin(28*x+t*2)),
+                        .995f-t*(.23f+.138f*x+.025f*Sin(9*x)),
+                        (.162f+.028f*t)*Cos(a)-.036f*t);
                 }
                 m.Use(d.robe);m.Panel(hip,u,21,7,Fold);
-                m.Use(d.trim);m.Panel(hip,u,21,2,(x,t)=>Fold(x,.94f+t*.018f)+P(.004f*s,0,.005f*Cos(x*PI)));
-                m.Use(d.shroud);m.Panel(hip,u,21,2,(x,t)=>Fold(x,.96f+t*.049f)+P(.004f*s,0,.005f*Cos(x*PI)));
+                m.Use(d.trim);m.Panel(hip,u,21,2,(x,t)=>Fold(x,.94f+t*.018f)+P(.004f*s,0,.005f*Cos(x*PI)),.94f,.958f);
+                m.Use(d.shroud);m.Panel(hip,u,21,2,(x,t)=>Fold(x,.96f+t*.04f)+P(.004f*s,0,.005f*Cos(x*PI)),.96f,1);
             }
         }
         m.Use(ghost?d.skin:d.pants);
@@ -74,30 +75,47 @@ public sealed partial class Figure {
         }
         if(!ghost){
             m.Use(d.hide);
-            m.Loft(e,P(.267f*s,0),new[]{(.851f,.041f,.048f,.012f),(.996f,.058f,.061f,0f),(1.125f,.062f,.062f,-.006f)},16);
+            m.Loft(e,P(.267f*s,0),new[]{(.851f,.041f,.048f,.012f),(.996f,.055f,.057f,0f),(1.066f,.043f,.045f,-.006f)},16);
             for(int j=0;j<3;j++){
                 float y=.863f+.052f*j,r=.05f+.006f*j;
                 m.Use(j==2?d.trim:d.sash);
                 m.Loft(e,P(.266f*s,y,.008f),new[]{(-.011f,r,r,0f),(.01f,r,r,0f)},16);
             }
         }
-        float cuff=ghost?.817f:1.014f;
+        if(!ghost){
+            // Fit the cloth around the upper arm and flex the seam across the elbow.
+            m.Use(d.robe);
+            m.Loft(u,origin,new[]{
+                (1.033f,.066f,.073f,-.004f),(1.052f,.071f,.078f,-.004f),
+                (1.081f,.066f,.072f,-.006f),(1.107f,.061f,.065f,-.01f),
+                (1.126f,.058f,.066f,-.012f),(1.15f,.063f,.072f,-.009f),
+                (1.183f,.061f,.067f,0f),(1.247f,.067f,.079f,.004f),
+                (1.304f,.073f,.082f,.001f),(1.374f,.079f,.086f,0f),
+                (1.422f,.075f,.082f,0f),(1.458f,.057f,.066f,0f),(1.474f,.036f,.045f,0f),(1.481f,.017f,.021f,0f),(1.483f,0f,0f,0f)
+            },32,7,.039f,Muscle,(a,t,y)=>P(-s*.034f*t*t,.008f*Sin(2*a+t*17)*Clamp01((1.483f-y)*24),0));
+            m.Use(d.shroud);
+            m.Loft(e,P(.258f*s,1.04f,-.004f),new[]{(-.028f,.068f,.075f,0f),(.017f,.074f,.081f,0f)},24);
+            m.Use(d.trim);
+            m.Loft(e,P(.258f*s,1.04f,-.004f),new[]{(-.015f,.072f,.079f,0f),(-.009f,.073f,.08f,0f)},24);
+        }else{
+        float cuff=.817f;
         m.Use(echo?d.shroud:d.robe);
         m.Loft(u,origin,new[]{
             (cuff,.112f,.161f,-.018f),(cuff+.03f,.111f,.152f,-.014f),(1.09f,.107f,.137f,-.013f),
             (1.147f,.099f,.121f,-.019f),(1.175f,.107f,.134f,-.022f),(1.28f,.093f,.112f,-.013f),
-            (1.393f,.093f,.109f,-.007f),(1.436f,.082f,.09f,0f),(1.473f,.018f,.038f,0f)
+            (1.393f,.093f,.109f,-.007f),(1.436f,.082f,.09f,0f),(1.462f,.054f,.067f,0f),(1.474f,.027f,.035f,0f),(1.478f,0f,0f,0f)
         },32,8,.065f,Muscle,(a,t,y)=>P(-.037f*s*t*t*t,-.09f*Pow(1-t,4)*(1-Cos(a)),0));
         m.Use(d.shroud);
         m.Loft(e,P(.253f*s,cuff,-.018f),new[]{(-.02f,.116f,.165f,0f),(.025f,.116f,.161f,0f)},28,8,.05f,null,
               (a,t,y)=>P(0,-.089f*(1-Cos(a)),0));
         m.Use(d.trim);m.Loft(e,P(.253f*s,cuff,-.018f),new[]{(-.012f,.12f,.17f,0f),(-.004f,.12f,.17f,0f)},28,8,.048f,null,(a,t,y)=>P(0,-.089f*(1-Cos(a)),0));
+        }
         if(role==1&&!ghost){
             for(int j=0;j<4;j++){
                 float y=1.39f-j*.053f;
                 Vector3 Plate(float x,float t){
                     float a=(x-.5f)*PI*.9f;
-                    return P(s*(.253f+(.105f+t*.019f)*Cos(a)),y-.067f*t-.013f*Cos(a),.144f*Sin(a));
+                    return P(s*(.253f+(.089f+t*.012f)*Cos(a)),y-.067f*t-.013f*Cos(a),.103f*Sin(a));
                 }
                 m.Use(d.hide);m.Panel(u,u,10,2,Plate);
                 m.Use(d.metal);m.Panel(u,u,10,1,(x,t)=>Plate(x,.86f+t*.14f)+P(.003f*s,0));

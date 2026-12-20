@@ -11,3 +11,8 @@
 - Céu com lua e nuvens, luzes pulsantes, Chama animada, trilhas e selos, variação da aldeia purificada, alerta e novos efeitos sonoros.
 - HUD e menus redesenhados, inventário ilustrado, prévia de personagem, câmera ajustável e quatro perfis de qualidade.
 - Teste de percurso instrumentado separado da distribuição. Consulte STATUS.md para evidências e limitações.
+
+## Capítulo I • Seda
+- Campanha solo com seis lembranças, duelo de Fusuma e desfecho da Costureira.
+- Modelos HD do Portador, tecidos e máscara em 2048 pixels, qualidade Ultra e ajustes da câmera.
+- Trilha, efeitos de combate, vozes, controles e instruções em LEIA-ME-Seda.txt.

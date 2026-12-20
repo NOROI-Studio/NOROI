@@ -66,7 +66,7 @@ public sealed class Session : IDisposable {
     int mask=1;
     for(int i=1;i<4;i++)if(links[i]!=null && world.party[i]!=null)mask|=1<<i;
     if(mask==1)return;
-    var copy=new World{party=(Actor[])world.party.Clone(),stage=world.stage,enemies=world.enemies,timer=world.timer,items=world.items,lamps=world.lamps,floors=world.floors};
+    var copy=new World{wounds=world.wounds,casts=world.casts,bursts=world.bursts,spell=world.spell,alerted=world.alerted,hunted=world.hunted,trapped=world.trapped,shrines=world.shrines,channel=world.channel,party=(Actor[])world.party.Clone(),stage=world.stage,enemies=world.enemies,timer=world.timer,items=world.items,lamps=world.lamps,floors=world.floors};
     for(int i=1;i<4;i++)if((mask&(1<<i))!=0)links[i].Send(JsonUtility.ToJson(new Snapshot{id=i,mask=mask,world=copy}));
  }
  public void Dispose(){listener?.Stop();foreach(var link in links)link?.Dispose();}

@@ -10,7 +10,11 @@ public static class SurfaceLibrary {
     };
     var albedo=Resources.Load<Texture2D>("Surfaces/"+category);
     if(!albedo)return;
+    albedo.filterMode=FilterMode.Trilinear;
+    albedo.anisoLevel=8;
     m.SetTexture("_BaseMap",albedo);
+    if(category=="Kiln"||category=="LinenFace")category="skin";
+    if(category=="AshSilk"||category=="Plum"||category=="Reed")category="cloth";
     m.SetTexture("_BumpMap",Resources.Load<Texture2D>("Surfaces/"+category+"_n"));
     m.EnableKeyword("_NORMALMAP");
     m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");m.SetFloat("_SmoothnessTextureChannel",1);

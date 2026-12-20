@@ -5,36 +5,77 @@ namespace Noroi {
 public sealed partial class Figure {
     void Face(CostumeMesh m,Dye d){
         float jaw=profile.face==0?.075f:.087f;
-        m.Use(d.skin);
-        m.Loft(head,Vector3.zero,new[]{
-            (1.533f,.017f,.024f,.076f),(1.543f,.04f,.053f,.056f),(1.569f,jaw,.079f,.034f),
-            (1.594f,.086f,.095f,.021f),(1.62f,.095f,.103f,.014f),
-            (1.644f,.1f,.108f,.01f),(1.667f,.098f,.109f,.007f),(1.683f,.097f,.11f,.01f),
-            (1.706f,.099f,.114f,.008f),(1.74f,.103f,.111f,.009f),(1.775f,.092f,.099f,.006f),
-            (1.799f,.069f,.079f,.004f),(1.814f,.039f,.044f,0f),(1.818f,.001f,.001f,0f)
-        },36,0,0,null,(a,t,y)=>ghost?P(0,0,.009f*Cos(a)):
-          P(0,0,Abs(a-PI)>2?.006f*Sin(PI*t)*Cos(a*5):0));
-        if(!ghost){
-            m.Loft(head,Vector3.zero,new[]{
-                (1.611f,.009f,.008f,.118f),(1.619f,.02f,.014f,.126f),(1.626f,.015f,.019f,.13f),
-                (1.637f,.012f,.011f,.128f),(1.673f,.01f,.009f,.117f),(1.684f,.007f,.007f,.116f)},12);
-            m.Use(Mat("874C47",false,"skin"));
-            m.Tape(head,new[]{P(-.024f,1.591f,.112f),P(-.009f,1.592f,.122f),P(0,1.59f,.123f),P(.01f,1.592f,.122f),P(.024f,1.591f,.112f)},.003f,.003f,.7f);
-            m.Use(Mat("B56D5D",false,"skin"));m.Jewel(head,P(0,1.585f,.119f),.014f,.0038f,.0045f);
+        m.Use(ghost?Mat("FEF3E8",false,"Kiln"):kin?Mat("FFD1B9",false,"LinenFace"):d.skin);
+        {
+            // Continuous facial surface. Cheeks, sockets, lips and the bridge share vertices.
+            float Bell(float x,float width)=>Exp(-x*x/(width*width));
+            var rings=new (float y,float a,float b,float z)[]{
+                (1.536f,.016f,.024f,.067f),(1.542f,.035f,.041f,.052f),
+                (1.55f,jaw*.66f,.06f,.038f),(1.566f,jaw*.88f,.075f,.029f),
+                (1.58f,jaw,.087f,.021f),(1.593f,.082f,.094f,.016f),
+                (1.604f,.085f,.096f,.014f),(1.612f,.087f,.098f,.013f),
+                (1.618f,.088f,.099f,.012f),(1.624f,.089f,.1f,.011f),
+                (1.63f,.091f,.102f,.01f),(1.64f,.092f,.103f,.009f),
+                (1.65f,.093f,.104f,.008f),(1.659f,.094f,.105f,.008f),
+                (1.669f,.094f,.106f,.008f),(1.678f,.095f,.109f,.007f),
+                (1.69f,.096f,.11f,.006f),(1.713f,.097f,.113f,.003f),
+                (1.742f,.098f,.112f,0f),(1.772f,.085f,.098f,0f),
+                (1.796f,.062f,.074f,0f),(1.811f,.036f,.044f,0f),(1.818f,.001f,.001f,0f)};
+            m.Loft(head,Vector3.zero,rings,96,0,0,ghost?y=>m.Pin(head,maw,1-SmoothStep(0,1,InverseLerp(1.574f,1.596f,y))):null,(angle,t,y)=>{
+                float x=Abs(Sin(angle))*.093f;
+                float nose=Bell(x,.012f)*(.024f*Bell(y-1.625f,.013f)+.014f*Bell(y-1.644f,.029f))
+                          +.013f*Bell(x-.012f,.008f)*Bell(y-1.62f,.006f);
+                float face=.008f*Bell(x-.051f,.026f)*Bell(y-1.633f,.019f)
+                    -.006f*Bell(x-.039f,.021f)*Bell(y-1.657f,.012f)
+                    +.006f*Bell(x,.031f)*Bell(y-1.588f,.011f);
+                return P(0,0,(face+nose)*Max(0,Cos(angle)));
+            },ghost||kin);
+            if(!ghost){
+            m.Use(Mat(profile.skin==0?"AC675F":"743E38",false,"skin"));
+            m.Tape(head,new[]{P(-.024f,1.59f,.109f),P(-.011f,1.592f,.116f),P(0,1.591f,.117f),P(.011f,1.592f,.116f),P(.024f,1.59f,.109f)},.0027f,.0022f,.37f);
+            m.Use(Mat(profile.skin==0?"C88070":"935449",false,"skin"));
+            m.Jewel(head,P(0,1.585f,.115f),.015f,.0036f,.0027f);
+            m.Use(Mat("512F32",false,"skin"));
+            m.Tape(head,new[]{P(-.021f,1.589f,.111f),P(0,1.588f,.118f),P(.021f,1.589f,.111f)},.001f,.001f,.25f);
             for(int s=-1;s<=1;s+=2){
-                m.Use(d.skin);m.Jewel(head,P(.099f*s,1.635f,.002f),.015f,.032f,.02f);
-                m.Use(d.metal);m.Jewel(head,P(.102f*s,1.607f,.008f),.006f,.009f,.006f);
-                m.Use(d.inner);
-                m.Tape(head,new[]{P(.017f*s,1.657f,.115f),P(.041f*s,1.656f,.111f),P(.067f*s,1.66f,.094f)},.007f,.004f,.2f);
-                m.Use(role==0?d.ink:d.mark);m.Jewel(head,P(.041f*s,1.657f,.115f),.006f,.0067f,.003f);
-                m.Use(d.ink);
-                m.Tape(head,new[]{P(.015f*s,1.655f,.117f),P(.038f*s,1.664f,.115f),P(.055f*s,1.664f,.107f),P(.074f*s,1.661f,.093f)},.0027f,.002f,.44f);
-                m.Tape(head,new[]{P(.014f*s,1.675f,.125f),P(.043f*s,1.683f,.115f),P(.058f*s,1.685f,.106f),P(.079f*s,1.68f,.087f)},.005f,.0045f,.15f);
-                if(role!=0){
+                m.Use(d.skin);m.Jewel(head,P(.094f*s,1.637f,.002f),.016f,.03f,.017f);
+                m.Use(d.metal);m.Jewel(head,P(.101f*s,1.61f,.009f),.005f,.007f,.005f);
+                m.Use(Mat("724237",false,"skin"));m.Jewel(head,P(.011f*s,1.616f,.124f),.0036f,.0015f,.003f);
+                Vector3 Eye(float u,float v){
+                    float x=.016f+.047f*u;
+                    return P(s*x,1.653f+.006f*u+Sin(PI*u)*(.0155f*v-.0062f),
+                        .009f+.106f*Sqrt(1-x*x/.00884f)+.006f*Sin(PI*u));
+                }
+                m.Use(Mat("E6DBCD",false,"skin"));m.Panel(head,head,16,4,Eye);
+                var lid=new Vector3[13];var brow=new Vector3[13];
+                for(int q=0;q<=12;q++){
+                    float u=q/12f;
+                    lid[q]=Eye(u,1)+P(0,0,.001f);
+                    brow[q]=Eye(u,.5f)+P(.004f*s*u,.019f+.005f*Sin(PI*u),.006f);
+                }
+                m.Use(d.ink);m.Tape(head,lid,.0022f,.0018f,.5f);
+                if(kin&&!m.low){
+                   for(int k=0;k<7;k++){
+                      var start=Eye(.57f+.067f*k,.95f);
+                      m.Tape(head,new[]{start,start+P(.002f*s,.001f,.004f),start+P(.005f*s,.004f,.005f)},.0009f,.0006f,.04f,5);
+                   }
+                }
+                m.Tape(head,brow,.0042f,.0028f,.13f,8,null,Vector3.up);
+                var iris=Eye(.49f,.53f)+P(0,0,kin?.0021f:0);
+                if(kin){
+                   // A curved dark limbus remains visible at oblique angles.
+                   m.Use(d.ink);m.Jewel(head,iris,.0086f,.0081f,.0046f,22);
+                   iris+=P(0,0,.0029f);
+                }
+                m.Jewel(head,iris,.0074f,.0076f,.003f,16);
+                m.Use(Mat(kin?"704228":"956337",false,"skin"));m.Jewel(head,iris+P(0,-.001f,.002f),.0057f,.0055f,.002f,14);
+                m.Use(d.ink);m.Jewel(head,iris+P(0,0,.004f),.0034f,.0046f,.001f);
+                m.Use(kin?Mat("E7DCC8",true):d.inner);m.Jewel(head,iris+P(-.002f,.002f,.0056f),.0013f,.0013f,.001f);
+                if(!kin&&role!=0){
                     m.Use(d.thread);
                     m.Tape(head,new[]{P(.048f*s,1.643f,.111f),P(.054f*s,1.626f,.101f),P(.056f*s,1.61f,.096f)},.0038f,.002f,.22f);
                 }
-                if(role==1){
+                if(!kin&&role==1){
                     m.Use(d.hide);
                     m.Tape(formation,new[]{P(.051f*s,1.71f,.096f),P(.094f*s,1.779f,.108f),P(.13f*s,1.87f,.103f),P(.136f*s,1.95f,.079f),P(.124f*s,2.03f,.017f)},.039f,.04f,.035f,12);
                     m.Use(d.mark);
@@ -49,6 +90,24 @@ public sealed partial class Figure {
                 }
             }
         }
+            }
+        if(ghost){
+            Mourning(m,d);
+            foreach(int s in new[]{-1,1}){
+                m.Use(d.trim);
+                m.Tube(head,.002f,P(.076f*s,1.622f,.09f),P(.063f*s,1.61f,.103f),P(.068f*s,1.594f,.094f));
+                for(int petal=0;petal<6;petal++){
+                   float angle=petal*PI/3;
+                   m.Use(petal%2==0?d.thread:d.shroud);
+                   m.Jewel(head,P(s*(.101f+.024f*Cos(angle)),1.73f+.024f*Sin(angle),.073f),.017f,.018f,.011f);
+                }
+                m.Use(d.trim);m.Jewel(head,P(.101f*s,1.73f,.085f),.013f,.013f,.009f);
+                m.Tube(head,.002f,P(.117f*s,1.71f,.077f),P(.129f*s,1.61f,.08f),P(.133f*s,1.558f,.077f));
+                m.Use(d.thread);m.Jewel(head,P(.133f*s,1.554f,.077f),.008f,.021f,.008f);
+                m.Use(d.trim);m.Tube(head,.003f,P(0,1.675f,.129f),P(.013f*s,1.697f,.13f),P(0,1.717f,.134f));
+            }
+            m.Use(d.mark);m.Jewel(head,P(0,1.697f,.132f),.006f,.009f,.004f);
+        }
         Hair(m,d);
     }
     void Hair(CostumeMesh m,Dye d){
@@ -56,29 +115,43 @@ public sealed partial class Figure {
         m.Use(d.hair);
         // The front hairline sweeps upward, the nape falls over the collar.
         m.Loft(head,Vector3.zero,new[]{
-            (1.602f,.111f,.128f,-.011f),(1.667f,.126f,.139f,-.018f),(1.74f,.124f,.139f,-.007f),
+            (1.602f,.103f,.113f,-.009f),(1.667f,.112f,.128f,-.012f),(1.74f,.113f,.13f,-.007f),
             (1.773f,.112f,.13f,-.005f),(1.811f,.082f,.096f,-.008f),(1.829f,.041f,.057f,-.01f),
             (1.832f,.001f,.001f,-.012f)
         },48,12,.024f,null,(a,t,y)=>{
             float front=SmoothStep(0,1,InverseLerp(.26f,.93f,Cos(a)));
             float n=Pow(1-t,1.6f);
-            return P(0,n*(.123f*front+.007f*Sin(a*6)-.025f),-.022f*n*(1-front)+.014f*n*front);
+            return P(0,n*(.112f*front+.014f*Sin(a*6)-.009f),-.015f*n*(1-front)+.014f*n*front);
         });
         // Temple strands, independent tips on a second joint.
         for(int i=0;i<(m.low?2:6);i++){
             int s=i%2==0?1:-1;
             float k=i/2;
-            float bottom=ghost?1.08f+.093f*k:tied?1.594f+.053f*k:1.426f+.071f*k;
+            float bottom=ghost?1.08f+.093f*k:tied?1.583f+.027f*k:1.426f+.071f*k;
             m.Tape(head,new[]{P(.021f*s,1.816f,.063f),P(.065f*s,1.768f,.114f),P((.078f+.011f*k)*s,1.698f,.098f-.019f*k),
-                P((.097f+.011f*k)*s,Lerp(1.705f,bottom,.64f),.082f-.032f*k),P((.091f+.019f*k)*s,bottom,.079f+.017f*k)},
-                .024f,.012f,.043f,8,t=>m.Pin(head,tail,.32f*t*t));
+                P((.097f+.011f*k)*s,Lerp(1.705f,bottom,.64f),.082f-.032f*k),P((.091f+.011f*k)*s,bottom,.079f+.017f*k)},
+                ghost?.014f:kin?.011f:.024f,ghost?.007f:kin?.006f:.012f,.043f,8,t=>m.Pin(head,tail,.32f*t*t));
+        }
+        if(!ghost){
+            // Staggered locks with a side part. Ends are tapered towards the temples.
+            for(int j=0;j<12;j++){
+                float u=j/11f,side=j<4?-1:1;
+                float x=(u-.5f)*.172f;
+                float y=1.705f-.043f*Abs(2*u-1)+.016f*Sin(j*4.5f);
+                float z=.143f-.041f*Pow(Abs(2*u-1),2);
+                m.Use(j%4==0?Mat(profile.dye==0?"342738":"D2D1D1",false,"hair"):d.hair);
+                m.Tape(head,new[]{P(x*.54f-.019f,1.811f,.051f),P(x*.77f-.016f,1.785f,.105f),
+                   P(x-.004f,1.749f,z),P(x+.007f*side,Lerp(y,1.74f,.55f),z+.004f),
+                   P(x+.014f*side,y,z-.016f)},kin?.011f:.016f,kin?.005f:.009f,.012f,9,null,Vector3.right);
+            }
+            m.Use(d.hair);
         }
         if(tied){
             m.Jewel(head,P(0,1.821f,-.084f),.07f,.062f,.066f,16);
             m.Jewel(head,P(0,1.846f,-.103f),.066f,.058f,.069f,16);
             for(int j=0;j<6;j++){
                 float x=(j-2.5f)*.015f;
-                m.Tape(head,new[]{P(x*.72f,1.848f,-.106f),P(x,1.825f,-.161f),P(x*1.23f,1.742f,-.19f),P(x*.8f+.016f,1.686f+.019f*Cos(j),-.194f)},.018f,.015f,.07f,8,t=>m.Pin(head,tail,t));
+                m.Tape(head,new[]{P(x*.72f,1.848f,-.106f),P(x,1.825f,-.161f),P(x*1.23f,1.742f,-.19f),P(x*.8f+.016f,1.594f+.044f*Cos(j),-.198f)},.018f,.015f,.07f,8,t=>m.Pin(head,tail,t));
             }
             m.Use(d.sash);
             m.Loft(head,P(0,1.809f,-.084f),new[]{(-.01f,.069f,.075f,0f),(.013f,.072f,.078f,0f)},18);

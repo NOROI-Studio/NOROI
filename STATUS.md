@@ -1,3 +1,11 @@
+# NOROI-Solo • Capítulo I • Seda
+
+Abra NOROI no Unity 6000.7.1f1 e execute Assets/_NOROI/Scenes/Bootstrap.unity. Veja os comandos e créditos em [LEIA-ME-Seda.txt](LEIA-ME-Seda.txt). A campanha é local nesta versão.
+
+- A compilação de Windows x64 terminou sem erros nem avisos. O executável extraído abriu e respondeu.
+- Os testes de lógica passaram em 106 verificações. No Editor foram conferidos o combate, a máscara e a forma humana. As capturas em Capturas/Seda foram feitas no Editor.
+- Ainda faltam medições de desempenho em dispositivos móveis e testes com jogadores. Os resultados de rede e desempenho abaixo pertencem à revisão anterior.
+
 # NOROI • Revisão visual de Kurohana
 
 Unity 6000.7.1f1, URP 17.7.0, Input System, uGUI. Branch feature/visual-overhaul. A referência anterior é o commit 39d5585. A cena continua em NOROI/Assets/_NOROI/Scenes/Bootstrap.unity. O jogo é construído em tempo de execução.
